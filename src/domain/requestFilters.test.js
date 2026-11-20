@@ -1,0 +1,70 @@
+import { describe, expect, test } from 'vitest'
+import { filterRequests, readRequestParams } from './requestFilters.js'
+
+const items = [
+  { id: 'a', name: 'Батарея' },
+  { id: 'b', name: 'Чищення' },
+]
+const requests = [
+  { id: 'req-001', serviceIds: ['b'], deviceType: 'ПК', brand: 'HP', model: '', problem: 'Шум', maxCost: 900, review: { rating: 4 } },
+  { id: 'req-002', serviceIds: ['a', 'b'], deviceType: 'Ноутбук', brand: 'Dell', model: '', problem: 'Батарея', maxCost: 1500, review: null },
+  { id: 'req-003', serviceIds: ['b'], deviceType: 'Ноутбук', brand: 'Asus', model: '', problem: 'Перегрів', maxCost: 700, review: { rating: 2 } },
+  { id: 'req-004', serviceIds: ['zzz'], deviceType: 'ПК', brand: 'Acer', model: '', problem: 'Старий запис', maxCost: 800, review: { rating: 4 } },
+]
+const run = (raw) => filterRequests(requests, items, readRequestParams(raw, items)).map((r) => r.id)
+
+describe('параметри з адреси', () => {
+  test('невідомі значення → значення за замовчуванням', () => {
+    expect(readRequestParams({ service: 'nope', review: 'x', rating: '9', sort: 'x' }, items))
+      .toEqual({ query: '', service: 'all', review: 'all', rating: 'all', sort: 'service' })
+  })
+
+  test('«Без відгуку» скидає вибір оцінки', () => {
+    expect(readRequestParams({ review: 'without', rating: '4' }, items).rating).toBe('all')
+  })
+})
+
+describe('фільтри', () => {
+  test('послуга — будь-яка з масиву serviceIds', () => {
+    expect(run({ service: 'a' })).toEqual(['req-002'])
+  })
+
+  test('відгук і конкретна оцінка', () => {
+    expect(run({ review: 'with' }).sort()).toEqual(['req-001', 'req-003', 'req-004'])
+    expect(run({ review: 'without' })).toEqual(['req-002'])
+    expect(run({ rating: '4' }).sort()).toEqual(['req-001', 'req-004'])
+  })
+
+  test('пошук за назвою будь-якої послуги заявки поєднується з фільтрами', () => {
+    expect(run({ query: 'БАТАРЕЯ' })).toEqual(['req-002'])
+    expect(run({ query: 'ноутбук', review: 'with' })).toEqual(['req-003'])
+  })
+})
+
+describe('сортування', () => {
+  test('за оцінкою: заявки без оцінки завжди внизу, однакові — у поточному порядку', () => {
+    expect(run({ sort: 'rating-desc' })).toEqual(['req-001', 'req-004', 'req-003', 'req-002'])
+    expect(run({ sort: 'rating-asc' })).toEqual(['req-003', 'req-001', 'req-004', 'req-002'])
+  })
+
+  test('за назвою послуги: вилучена послуга — у кінці', () => {
+    expect(run({})).toEqual(['req-002', 'req-001', 'req-003', 'req-004'])
+  })
+
+  test('вихідна колекція не змінюється', () => {
+    const before = requests.map((r) => r.id)
+    run({ sort: 'cost-desc' })
+    expect(requests.map((r) => r.id)).toEqual(before)
+  })
+})
+
+test('«Мої заявки»: новіші першими; без дати — за номером заявки', async () => {
+  const { newestFirst } = await import('./requestFilters.js')
+  const list = [
+    { id: 'req-002', createdAt: '' },
+    { id: 'req-010', createdAt: '2026-11-20T10:00:00Z' },
+    { id: 'req-003', createdAt: '' },
+    { id: 'req-011', createdAt: '2026-11-21T10:00:00Z' },
+  ]
+  expect([...list].sort(newestFirst).map((r) => r.id)).toEqual(['req-011', 'req-010', 'req-003', 'req-002'])
+})

@@ -1,30 +1,34 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import PageHeading from '../components/ui/PageHeading.jsx'
 import Section from '../components/ui/Section.jsx'
 import AppButton from '../components/ui/AppButton.jsx'
-import AvailabilityBadge from '../components/catalog/AvailabilityBadge.jsx'
 import RequestForm from '../components/requests/RequestForm.jsx'
 import RequestSummary from '../components/requests/RequestSummary.jsx'
-import { validateRequest } from '../domain/requestValidation.js'
+import { estimateTotal, validateRequest } from '../domain/requestValidation.js'
+import useAliveRef from '../hooks/useAliveRef.js'
 
 const emptyDraft = {
   deviceType: '', brand: '', model: '', problem: '', maxCost: '',
 }
 const FIELD_ORDER = ['deviceType', 'brand', 'model', 'problem', 'maxCost']
 
-// Спільний редактор для створення й редагування.
-// item: перевірена маршрутною сторінкою послуга; initialDraft: початкові поля;
-// onSave(value): синхронна операція власника колекції, повертає { ok, ... };
-// onCancel: дія виходу. Власник чернетки й ознак перевірки: ця сторінка.
-// Маршрутні сторінки задають key за ідентичністю редактора.
+// Спільний редактор для оформлення (/repair-request) і редагування майстром.
+// selectedServices: перевірені маршрутною сторінкою послуги заявки (Л 4: кілька);
+// initialDraft: початкові поля; onSave(value): операція власника, повертає { ok, ... };
+// onCancel: дія виходу; onDraftChange (необов'язково): зберегти введене поза сторінкою.
+// children: блок над формою (наприклад, список послуг із кнопками видалення);
+// без нього показується короткий перелік послуг.
+// Власник чернетки й ознак перевірки: ця сторінка.
 export default function RequestPage({
   title,
-  item,
+  selectedServices,
   initialDraft = emptyDraft,
   onSave,
   onCancel,
+  onDraftChange,
   submitLabel = 'Зберегти заявку',
   cancelLabel = 'Вийти без збереження',
+  children,
 }) {
   // Чернетка зберігає числове поле рядком, щоб його можна було тимчасово очистити
   const initialValues = {
@@ -38,19 +42,28 @@ export default function RequestPage({
   const [touched, setTouched] = useState({})
   const [attempted, setAttempted] = useState(false)
   const [operationError, setOperationError] = useState('')
+  // Л 3.2: очікування асинхронного onSave; ref блокує повторне подання одразу
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const submitting = useRef(false)
+  const alive = useAliveRef()
 
   // Перевірка завжди обчислюється з актуальних значень (не зберігається копією),
   // а показуються лише помилки полів, з яких вийшли, або всі після спроби подання.
-  const validation = validateRequest({ ...draft, serviceId: item.id }, [item])
+  const serviceIds = selectedServices.map((service) => service.id)
+  const serviceNames = selectedServices.map((service) => service.name).join(', ')
+  const minTotal = estimateTotal(serviceIds, selectedServices)
+  const validation = validateRequest({ ...draft, serviceIds }, selectedServices)
   const errors = Object.fromEntries(
     Object.entries(validation.errors).filter(([field]) => (
-      attempted || touched[field] || field === 'serviceId'
+      attempted || touched[field] || (field === 'serviceIds' && serviceIds.length > 0)
     )),
   )
   const isDirty = FIELD_ORDER.some((field) => draft[field] !== initialValues[field])
 
   function handleFieldChange(field, value) {
-    setDraft((previous) => ({ ...previous, [field]: value }))
+    const next = { ...draft, [field]: value }
+    setDraft(next)
+    onDraftChange?.(next)
     setOperationError('')
   }
 
@@ -58,8 +71,9 @@ export default function RequestPage({
     setTouched((previous) => ({ ...previous, [field]: true }))
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (submitting.current) return
     setAttempted(true)
     setOperationError('')
 
@@ -75,25 +89,41 @@ export default function RequestPage({
       return
     }
 
-    // Відмова операції показується в формі, введення залишається
-    const result = onSave(validation.value)
-    if (!result.ok) {
-      setOperationError(
-        result.message || Object.values(result.errors ?? {}).join(' '),
-      )
+    // Відмова операції показується в формі, введення залишається;
+    // успіх обробляє маршрутна сторінка (перехід до деталей)
+    submitting.current = true
+    setIsSubmitting(true)
+    try {
+      const result = await onSave(validation.value)
+      if (!result.ok && alive.current) {
+        // Помилки полів від сервера показуємо загальним повідомленням;
+        // введення й вибір послуг лишаються
+        setOperationError(
+          result.errors
+            ? Object.values(result.errors).join(' ')
+            : result.message || 'Не вдалося зберегти заявку.',
+        )
+      }
+    } catch {
+      if (alive.current) setOperationError('Не вдалося завершити збереження.')
+    } finally {
+      submitting.current = false
+      if (alive.current) setIsSubmitting(false)
     }
   }
 
   function handleReset() {
-    if (!isDirty) return
+    if (submitting.current || !isDirty) return
     if (!window.confirm('Відкинути введені зміни та відновити початкові поля?')) return
     setDraft({ ...initialValues })
+    onDraftChange?.({ ...initialValues })
     setTouched({})
     setAttempted(false)
     setOperationError('')
   }
 
   function handleCancel() {
+    if (submitting.current) return
     if (isDirty && !window.confirm('Вийти та відкинути незбережені зміни?')) return
     onCancel()
   }
@@ -102,27 +132,36 @@ export default function RequestPage({
     <>
       <PageHeading title={title} />
       <Section id="request" title="Дані заявки">
-        <p>
-          Вибрана послуга: «{item.name}», від {item.price} грн{' '}
-          <AvailabilityBadge available={item.available} />
-        </p>
-        <RequestForm
-          idPrefix="request-draft"
-          serviceName={item.name}
-          draft={draft}
-          errors={errors}
-          operationError={operationError}
-          minCost={item.price}
-          onFieldChange={handleFieldChange}
-          onFieldBlur={handleFieldBlur}
-          onSubmit={handleSubmit}
-          onReset={handleReset}
-          submitLabel={submitLabel}
-        />
-        <RequestSummary serviceName={item.name} draft={draft} />
-        <AppButton variant="secondary" onClick={handleCancel}>
-          {cancelLabel}
-        </AppButton>
+        {children ?? (
+          <div className="selected-service card">
+            <p>
+              Послуги: <strong>{serviceNames}</strong>. Орієнтовно від {minTotal} грн.
+            </p>
+          </div>
+        )}
+        {/* Широкий екран: підсумок збоку; вузький: під полями (медіазапит у index.css) */}
+        <div className="request-layout">
+          <RequestForm
+            idPrefix="request-draft"
+            serviceName={serviceNames}
+            draft={draft}
+            errors={errors}
+            operationError={operationError}
+            minCost={minTotal}
+            onFieldChange={handleFieldChange}
+            onFieldBlur={handleFieldBlur}
+            onSubmit={handleSubmit}
+            onReset={handleReset}
+            submitLabel={submitLabel}
+            isSubmitting={isSubmitting}
+          />
+          <RequestSummary serviceName={serviceNames} minTotal={minTotal} draft={draft} />
+        </div>
+        <div className="request-page-footer">
+          <AppButton variant="secondary" onClick={handleCancel} disabled={isSubmitting}>
+            {cancelLabel}
+          </AppButton>
+        </div>
       </Section>
     </>
   )

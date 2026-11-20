@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-label="SSD-накопичувач поруч із відкритим корпусом ноутбука">
+  <rect width="640" height="440" fill="#eef3f8"/>
+  <ellipse cx="320" cy="386" rx="270" ry="20" fill="#d3dceb"/>
+  <!-- відкритий корпус -->
+  <rect x="60" y="150" width="330" height="220" rx="16" fill="#13294b"/>
+  <rect x="76" y="166" width="298" height="188" rx="10" fill="#22406f"/>
+  <rect x="92" y="182" width="170" height="104" rx="6" fill="#1d6b4a"/>
+  <rect x="110" y="200" width="44" height="44" rx="5" fill="#c8d2e0"/>
+  <rect x="170" y="204" width="76" height="10" rx="4" fill="#3d8b66"/>
+  <rect x="170" y="224" width="60" height="10" rx="4" fill="#3d8b66"/>
+  <!-- порожній слот M.2 -->
+  <rect x="92" y="300" width="170" height="36" rx="5" fill="none" stroke="#9fb6da" stroke-width="3" stroke-dasharray="8 6"/>
+  <rect x="96" y="310" width="16" height="16" rx="2" fill="#9fb6da"/>
+  <!-- батарея -->
+  <rect x="278" y="182" width="80" height="154" rx="8" fill="#0f2142"/>
+  <!-- SSD M.2 -->
+  <g transform="rotate(-12 500 250)">
+    <rect x="400" y="210" width="200" height="64" rx="6" fill="#1d6b4a"/>
+    <rect x="400" y="218" width="14" height="48" fill="#d9a441"/>
+    <rect x="432" y="222" width="52" height="40" rx="4" fill="#0f2142"/>
+    <rect x="496" y="222" width="52" height="40" rx="4" fill="#0f2142"/>
+    <rect x="560" y="230" width="24" height="24" rx="3" fill="#c8d2e0"/>
+    <circle cx="592" cy="242" r="5" fill="#eef3f8"/>
+    <rect x="440" y="234" width="36" height="6" rx="2" fill="#1d5fd1"/>
+  </g>
+  <!-- стрілка «встановити» -->
+  <path d="M440 330 C 380 360, 320 350, 280 330" stroke="#1d5fd1" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M276 312 L266 334 L292 338" stroke="#1d5fd1" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

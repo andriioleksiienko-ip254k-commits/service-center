@@ -1,3 +1,3 @@
 export default function CatalogSummary({ total }) {
-  return <p>Доступно послуг у системі: {total}</p>
+  return <p className="page-lead">Доступно послуг у системі: {total}</p>
 }

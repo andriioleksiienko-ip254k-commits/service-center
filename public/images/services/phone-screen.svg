@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-label="Смартфон із тріснутим склом екрана">
+  <rect width="640" height="440" fill="#fdf1ee"/>
+  <ellipse cx="320" cy="400" rx="170" ry="16" fill="#efd6d0"/>
+  <!-- корпус -->
+  <rect x="220" y="30" width="200" height="370" rx="30" fill="#13294b"/>
+  <rect x="232" y="46" width="176" height="338" rx="20" fill="#1d5fd1"/>
+  <rect x="290" y="54" width="60" height="10" rx="5" fill="#13294b"/>
+  <!-- іконки на екрані -->
+  <g fill="#e8f0fd" opacity="0.85">
+    <rect x="252" y="90" width="34" height="34" rx="8"/><rect x="303" y="90" width="34" height="34" rx="8"/><rect x="354" y="90" width="34" height="34" rx="8"/>
+    <rect x="252" y="140" width="34" height="34" rx="8"/><rect x="303" y="140" width="34" height="34" rx="8"/><rect x="354" y="140" width="34" height="34" rx="8"/>
+  </g>
+  <!-- пляма пошкодження -->
+  <ellipse cx="350" cy="280" rx="46" ry="38" fill="#0f2142" opacity="0.55"/>
+  <!-- тріщини -->
+  <g stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M350 280 L300 210 L282 160"/>
+    <path d="M350 280 L404 236"/>
+    <path d="M350 280 L392 352"/>
+    <path d="M350 280 L262 318 L240 300"/>
+    <path d="M350 280 L330 378"/>
+    <path d="M318 236 L292 248"/>
+    <path d="M372 316 L404 318"/>
+  </g>
+  <!-- позначка «пошкоджено» -->
+  <circle cx="470" cy="110" r="34" fill="#b42318"/>
+  <path d="M470 90 L470 116" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="470" cy="130" r="4.5" fill="#fff"/>
+</svg>

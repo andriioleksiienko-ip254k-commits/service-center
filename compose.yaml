@@ -1,9 +1,23 @@
 services:
+  # Фронтенд (Vite). Запити /api пересилаються на сервіс api.
   web:
     build: .
     working_dir: /app
     ports:
       - "127.0.0.1:5173:5173"
+    environment:
+      API_PROXY_TARGET: http://api:3001
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+
+  # Л 7: сервер Express (акаунти, профілі, заявки у server/data/*.json).
+  # Запуск разом із фронтендом: docker compose --profile server up. Налаштування — server/.env.
+  api:
+    profiles: ["server"]
+    build: .
+    working_dir: /app
+    command: ["npm", "run", "server"]
     volumes:
       - .:/app
       - node_modules:/app/node_modules

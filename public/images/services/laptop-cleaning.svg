@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-label="Майстер очищує відкритий ноутбук від пилу">
+  <rect width="640" height="440" fill="#e8f0fd"/>
+  <ellipse cx="320" cy="380" rx="250" ry="22" fill="#cdd9ee"/>
+  <!-- корпус ноутбука, днище відкрите -->
+  <rect x="110" y="190" width="380" height="180" rx="16" fill="#13294b"/>
+  <rect x="126" y="206" width="348" height="148" rx="10" fill="#1f3a66"/>
+  <!-- плата -->
+  <rect x="140" y="220" width="200" height="120" rx="8" fill="#1d6b4a"/>
+  <rect x="160" y="238" width="54" height="54" rx="6" fill="#c8d2e0"/>
+  <rect x="230" y="246" width="90" height="12" rx="4" fill="#3d8b66"/>
+  <rect x="230" y="268" width="70" height="12" rx="4" fill="#3d8b66"/>
+  <rect x="160" y="306" width="160" height="10" rx="4" fill="#3d8b66"/>
+  <!-- тепловідвідна трубка -->
+  <path d="M187 265 C 260 265, 300 265, 380 250" stroke="#d9a441" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- вентилятор -->
+  <circle cx="400" cy="270" r="52" fill="#0f2142"/>
+  <circle cx="400" cy="270" r="44" fill="#2b4c80"/>
+  <g fill="#9fb6da">
+    <path d="M400 270 L400 232 Q420 240 412 262 Z"/>
+    <path d="M400 270 L436 282 Q424 300 406 284 Z"/>
+    <path d="M400 270 L368 292 Q360 272 384 264 Z"/>
+  </g>
+  <circle cx="400" cy="270" r="9" fill="#0f2142"/>
+  <!-- пил -->
+  <g fill="#a99f8f" opacity="0.8">
+    <circle cx="372" cy="230" r="5"/><circle cx="430" cy="236" r="4"/><circle cx="448" cy="300" r="6"/>
+    <circle cx="356" cy="300" r="4"/><circle cx="420" cy="318" r="5"/><circle cx="460" cy="250" r="3"/>
+  </g>
+  <!-- пензель у руці майстра -->
+  <rect x="455" y="96" width="26" height="130" rx="8" transform="rotate(32 468 160)" fill="#d9a441"/>
+  <rect x="400" y="196" width="34" height="40" rx="4" transform="rotate(32 417 216)" fill="#5b6475"/>
+  <path d="M520 70 q40 10 60 60 l-40 30 q-20 -40 -55 -50 z" fill="#f2c9a5"/>
+  <rect x="540" y="30" width="80" height="60" rx="18" fill="#1d5fd1"/>
+</svg>

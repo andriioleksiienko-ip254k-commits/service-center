@@ -8,17 +8,21 @@ export default function RequestFilters({
   query,
   service,
   sort,
+  review,
+  rating,
   onQueryChange,
   onServiceChange,
   onSortChange,
+  onReviewChange,
+  onRatingChange,
   onReset,
 }) {
   return (
-    <div className="catalog-filters request-filters">
+    <div className="catalog-filters request-filters" role="search" aria-label="Пошук, фільтр і сортування заявок">
       <FormField
         id="requests-query"
         label="Пошук у заявках"
-        hint="Номер, послуга, пристрій, виробник, модель або опис."
+        hint="Номер, будь-яка послуга заявки, пристрій, виробник, модель або опис."
       >
         <input
           id="requests-query"
@@ -29,7 +33,7 @@ export default function RequestFilters({
         />
       </FormField>
 
-      <FormField id="requests-service" label="Послуга">
+      <FormField id="requests-service" label="Містить послугу">
         <select
           id="requests-service"
           value={service}
@@ -44,6 +48,37 @@ export default function RequestFilters({
         </select>
       </FormField>
 
+      <FormField id="requests-review" label="Наявність відгуку">
+        <select
+          id="requests-review"
+          value={review}
+          onChange={(event) => onReviewChange(event.target.value)}
+        >
+          <option value="all">Усі заявки</option>
+          <option value="with">З відгуком</option>
+          <option value="without">Без відгуку</option>
+        </select>
+      </FormField>
+
+      <FormField
+        id="requests-rating"
+        label="Оцінка"
+        hint={review === 'without' ? 'Недоступно для заявок без відгуку.' : ''}
+      >
+        <select
+          id="requests-rating"
+          value={rating}
+          onChange={(event) => onRatingChange(event.target.value)}
+          disabled={review === 'without'}
+          aria-describedby={review === 'without' ? 'requests-rating-hint' : undefined}
+        >
+          <option value="all">Усі оцінки</option>
+          {[5, 4, 3, 2, 1].map((value) => (
+            <option key={value} value={String(value)}>{value} із 5</option>
+          ))}
+        </select>
+      </FormField>
+
       <FormField id="requests-sort" label="Упорядкування">
         <select
           id="requests-sort"
@@ -53,6 +88,8 @@ export default function RequestFilters({
           <option value="service">За назвою послуги</option>
           <option value="cost-asc">Вартість: спочатку менша</option>
           <option value="cost-desc">Вартість: спочатку більша</option>
+          <option value="rating-desc">Оцінка: спочатку вищі</option>
+          <option value="rating-asc">Оцінка: спочатку нижчі</option>
         </select>
       </FormField>
 

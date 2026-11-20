@@ -12,8 +12,12 @@ export default function NotFoundPage({
       <p className="not-found-code" aria-hidden="true">404</p>
       <PageHeading title={title} />
       <p>{message}</p>
-      <p><Link to="/services">Відкрити каталог послуг</Link></p>
-      <p><Link to="/">На головну</Link></p>
+      <div className="state-actions">
+        <Link className="app-button app-button-primary" to="/">На головну</Link>
+        <Link className="app-button app-button-secondary" to="/services">
+          Відкрити каталог послуг
+        </Link>
+      </div>
     </div>
   )
 }

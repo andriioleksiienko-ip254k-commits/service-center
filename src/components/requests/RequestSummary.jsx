@@ -7,13 +7,19 @@ const SUMMARY_FIELDS = [
 ]
 
 
-export default function RequestSummary({ serviceName, draft }) {
+export default function RequestSummary({ serviceName, minTotal, draft }) {
   return (
     <aside className="request-summary" aria-labelledby="request-summary-title">
       <h3 id="request-summary-title">Поточна чернетка</h3>
       <dl>
-        <dt>Послуга</dt>
-        <dd>{serviceName}</dd>
+        <dt>Послуги</dt>
+        <dd>{serviceName || 'Ще не вибрано'}</dd>
+        {minTotal !== undefined && (
+          <div>
+            <dt>Орієнтовна сума</dt>
+            <dd>від {minTotal} грн</dd>
+          </div>
+        )}
         {SUMMARY_FIELDS.map(({ field, label }) => (
           <div key={field}>
             <dt>{label}</dt>

@@ -1,54 +1,36 @@
 import { useSearchParams } from 'react-router'
+import {
+  REQUEST_SORTS,
+  RATING_FILTERS,
+  REVIEW_FILTERS,
+  filterRequests,
+  readRequestParams,
+} from '../domain/requestFilters.js'
 
-export const REQUEST_SORTS = ['service', 'cost-asc', 'cost-desc']
+// Л 8: правила — у src/domain/requestFilters.js (чисті функції, покриті тестами)
+export { REQUEST_SORTS, RATING_FILTERS, REVIEW_FILTERS }
 
 // Л 3.1, крок 8: пошук, фільтр і порядок списку заявок у query parameters /requests.
 //   q        текст: номер, назва послуги, пристрій, виробник, модель, опис
-//   service  id послуги каталогу або відсутній (усі)
-//   sort     service (за замовчуванням) | cost-asc | cost-desc
+//   service  id послуги каталогу або відсутній (усі);
+//            Л 4: заявка підходить, якщо ця послуга є будь-де в її списку serviceIds
+//   review   Л 6: all (за замовчуванням) | with (є оцінка, з коментарем чи без) | without
+//   rating   Л 6: all | 1–5 — рівно така оцінка; при review=without завжди all
+//   sort     service (за замовчуванням) | cost-asc | cost-desc | rating-desc | rating-asc
+//            (за оцінкою: заявки без оцінки завжди внизу, однакові — у поточному порядку)
 // Відсутні й невідомі значення означають значення за замовчуванням.
 // Стан не дублюється в useState; видимі записи обчислюються з колекції.
 export default function useRequestFilters(requests, items) {
   const [searchParams, setSearchParams] = useSearchParams()
-  const query = searchParams.get('q') ?? ''
-  const rawService = searchParams.get('service')
-  const service = items.some((item) => item.id === rawService) ? rawService : 'all'
-  const rawSort = searchParams.get('sort')
-  const sort = REQUEST_SORTS.includes(rawSort) ? rawSort : 'service'
-  const names = new Map(items.map((item) => [item.id, item.name]))
-  const normalizedQuery = query.trim().toLocaleLowerCase('uk')
-
-  // filter створює новий масив, тому sort нижче не змінює спільну колекцію
-  const visibleRequests = requests.filter((request) => {
-    const text = [
-      request.id,
-      names.get(request.serviceId) ?? '',
-      request.deviceType,
-      request.brand,
-      request.model,
-      request.problem,
-    ].join(' ').toLocaleLowerCase('uk')
-    const matchesService = service === 'all' || request.serviceId === service
-    return text.includes(normalizedQuery) && matchesService
-  })
-
-  visibleRequests.sort((a, b) => {
-    let order = 0
-    if (sort === 'cost-asc') order = a.maxCost - b.maxCost
-    else if (sort === 'cost-desc') order = b.maxCost - a.maxCost
-    else {
-      // Заявки з послугою, вилученою з каталогу, ідуть у кінці
-      const nameA = names.get(a.serviceId)
-      const nameB = names.get(b.serviceId)
-      if (nameA === undefined || nameB === undefined) {
-        order = (nameA === undefined) - (nameB === undefined)
-      } else {
-        order = nameA.localeCompare(nameB, 'uk')
-      }
-    }
-    // Однозначний додатковий порядок для однакових значень
-    return order || a.id.localeCompare(b.id)
-  })
+  const params = readRequestParams({
+    query: searchParams.get('q') ?? '',
+    service: searchParams.get('service'),
+    review: searchParams.get('review'),
+    rating: searchParams.get('rating'),
+    sort: searchParams.get('sort'),
+  }, items)
+  const { query, service, review, rating, sort } = params
+  const visibleRequests = filterRequests(requests, items, params)
 
   function setParameter(name, value, defaultValue, replace = false) {
     const next = new URLSearchParams(searchParams)
@@ -62,6 +44,17 @@ export default function useRequestFilters(requests, items) {
     next.delete('q')
     next.delete('service')
     next.delete('sort')
+    next.delete('review')
+    next.delete('rating')
+    setSearchParams(next)
+  }
+
+  // «Без відгуку» вимикає й скидає вибір конкретної оцінки
+  function setReview(value) {
+    const next = new URLSearchParams(searchParams)
+    if (value === 'all') next.delete('review')
+    else next.set('review', value)
+    if (value === 'without') next.delete('rating')
     setSearchParams(next)
   }
 
@@ -69,11 +62,15 @@ export default function useRequestFilters(requests, items) {
     query,
     service,
     sort,
+    review,
+    rating,
     visibleRequests,
     // Текст: replace, щоб кожна літера не ставала окремим записом історії
     setQuery: (value) => setParameter('q', value, '', true),
     setService: (value) => setParameter('service', value, 'all'),
     setSort: (value) => setParameter('sort', value, 'service'),
+    setReview,
+    setRating: (value) => setParameter('rating', value, 'all'),
     resetFilters,
   }
 }

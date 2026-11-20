@@ -1,15 +1,19 @@
 import ServiceCard from './ServiceCard.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
 
-
+// isSelected(id): чи є послуга в спільному списку заявки
+// emptyAction: необов'язкова дія для порожнього стану (наприклад, «Скинути фільтри»)
 export default function ServiceList({
   items,
-  selectedId,
-  onSelect,
+  isSelected,
+  canSelect = true,
+  onAdd,
+  onRemove,
   emptyTitle = 'Прайс-лист наразі оновлюється. Завітайте пізніше.',
+  emptyAction = null,
 }) {
   if (items.length === 0) {
-    return <EmptyState title={emptyTitle} />
+    return <EmptyState title={emptyTitle}>{emptyAction}</EmptyState>
   }
 
   return (
@@ -18,8 +22,10 @@ export default function ServiceList({
         <li key={item.id}>
           <ServiceCard
             item={item}
-            selected={item.id === selectedId}
-            onSelect={onSelect}
+            selected={isSelected(item.id)}
+            canSelect={canSelect}
+            onAdd={onAdd}
+            onRemove={onRemove}
           />
         </li>
       ))}

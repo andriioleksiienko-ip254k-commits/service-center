@@ -1,45 +1,41 @@
-import { useState } from 'react'
 import { Link } from 'react-router'
 import AvailabilityBadge from './AvailabilityBadge.jsx'
-import AppButton from '../ui/AppButton.jsx'
+import TagList from './TagList.jsx'
+import SelectionToggle from './SelectionToggle.jsx'
 
-// item: коректний запис { id, name, category, description, price, available }
-// selected: приходить ззовні (вибір потрібен також заявці), не копіюється в локальний стан
-// onSelect: повідомляє власника вибору лише ідентифікатором
-export default function ServiceCard({ item, selected, onSelect }) {
-  // Локальний стан інтерфейсу: належить саме цьому екземпляру картки
-  const [detailsOpen, setDetailsOpen] = useState(false)
-  const descriptionId = `service-${item.id}-description`
+// item: коректний запис { id, name, tags, description, price, available, ... }
+// selected: чи є послуга в спільному списку заявки (приходить ззовні)
+// onAdd, onRemove: дії над списком; canSelect: false для майстра (кнопку не показуємо)
+// Л 5: недоступна послуга — сіра позначка й неактивне «Додати до заявки»,
+// а «Детальніше» лишається активним.
+// Повний опис — на окремій сторінці /services/:serviceId («Детальніше»).
+export default function ServiceCard({ item, selected, canSelect, onAdd, onRemove }) {
+  const detailsPath = `/services/${encodeURIComponent(item.id)}`
+  const classNames = ['service-card']
+  if (selected) classNames.push('service-card-selected')
+  if (!item.available) classNames.push('service-card-unavailable')
 
   return (
-    <article className={selected ? 'service-card service-card-selected' : 'service-card'}>
+    <article className={classNames.join(' ')}>
       <h3>
-        <Link to={`/services/${encodeURIComponent(item.id)}`}>
-          {item.name}
-        </Link>
+        <Link to={detailsPath}>{item.name}</Link>
       </h3>
-      <p className="category">{item.category}</p>
-      <p className="price">Від {item.price} грн</p>
-      <p><AvailabilityBadge available={item.available} /></p>
-      <p id={descriptionId} hidden={!detailsOpen}>{item.description}</p>
-      <AppButton
-        variant="secondary"
-        aria-expanded={detailsOpen}
-        aria-controls={descriptionId}
-        onClick={() => setDetailsOpen((previous) => !previous)}
-        className = 'margin-top'
-      >
-        {detailsOpen ? 'Згорнути опис' : 'Показати опис'}
-      </AppButton>
-      
+      <TagList tags={item.tags} />
+      <p className="service-card-description">{item.description}</p>
+      <div className="service-card-meta">
+        <p className="price">Від {item.price} грн</p>
+        <AvailabilityBadge available={item.available} />
+      </div>
+      {selected && <p className="selected-label">✓ У заявці</p>}
 
-      <AppButton
-        aria-pressed={selected}
-        onClick={() => onSelect(item.id)}
-        className={selected ? 'selected-btn' : ''}
-        >
-          {selected ? 'Вибрано' : 'Вибрати послугу'}
-      </AppButton>
+      <div className="service-card-actions">
+        <Link className="app-button app-button-secondary" to={detailsPath}>
+          Детальніше<span className="visually-hidden"> про послугу «{item.name}»</span>
+        </Link>
+        {canSelect && (
+          <SelectionToggle item={item} selected={selected} onAdd={onAdd} onRemove={onRemove} />
+        )}
+      </div>
     </article>
   )
 }

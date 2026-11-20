@@ -5,8 +5,9 @@ export default function FormField({ id, label, hint, error, children }) {
     <div className="form-field">
       <label htmlFor={id}>{label}</label>
       {children}
-      {hint && <p id={`${id}-hint`} className="field-hint">{hint}</p>}
+      {/* Помилка одразу під полем, підказка нижче */}
       {error && <p id={`${id}-error`} className="field-error">{error}</p>}
+      {hint && <p id={`${id}-hint`} className="field-hint">{hint}</p>}
     </div>
   )
 }
