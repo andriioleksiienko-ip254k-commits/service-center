@@ -9,6 +9,8 @@ export default function RequestsProvider({ children }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [isMutating, setIsMutating] = useState(false)
+  // Л 10: акаунти майстрів для фільтра «Майстер»; null — ще не завантажено
+  const [technicians, setTechnicians] = useState(null)
   const activeRead = useRef(null)
   const readVersion = useRef(0)
   const mutationLock = useRef(false)
@@ -51,6 +53,17 @@ export default function RequestsProvider({ children }) {
 
 
   useEffect(() => {
+    const controller = new AbortController()
+    requestService.getTechnicians({ signal: controller.signal })
+      .then((list) => setTechnicians(list))
+      .catch(() => {
+        // Без списку фільтр усе одно має «Усі», «Мої» й «Без майстра»
+        if (!controller.signal.aborted) setTechnicians([])
+      })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
     mounted.current = true
     fetchSnapshot().then(applySnapshot)
     return () => {
@@ -80,6 +93,13 @@ export default function RequestsProvider({ children }) {
       }
       return { ok: true, record }
     } catch (cause) {
+      // Л 10: джерело повернуло актуальний запис разом із відмовою (CONFLICT) —
+      // показуємо його, щоб було видно, хто вже взяв заявку
+      if (cause?.record && mounted.current) {
+        setRequests((previous) => previous.map((entry) => (
+          entry.id === cause.record.id ? cause.record : entry
+        )))
+      }
       return {
         ok: false,
         message: errorMessage(cause),
@@ -114,6 +134,17 @@ export default function RequestsProvider({ children }) {
     )
   }
 
+  // Л 10: «Взяти в роботу» — відповідальний майстер із сесії; статус не змінюється
+  function assignRequest(id) {
+    return mutate(
+      () => requestService.assign(id),
+      (previous, record) => previous.map((entry) => (
+        entry.id === id ? record : entry
+      )),
+      (record) => `Заявку ${record.id} взято в роботу.`,
+    )
+  }
+
   function updateRequest(id, input) {
     return mutate(
       () => requestService.update(id, input),
@@ -142,6 +173,8 @@ export default function RequestsProvider({ children }) {
     createRequest,
     updateRequest,
     updateRequestStatus,
+    assignRequest,
+    technicians,
     deleteRequest,
     notice,
     dismissNotice: () => setNotice(''),

@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import StatusBadge from '../requests/StatusBadge.jsx'
 import RepairProgress from './RepairProgress.jsx'
+import StatusHistory from '../requests/StatusHistory.jsx'
 import ReviewBlock from './ReviewBlock.jsx'
 import ChatButton from '../chat/ChatButton.jsx'
 import UnreadDot from '../chat/UnreadDot.jsx'
@@ -50,9 +51,13 @@ export default function MyRequestCard({ request, items, expanded, onToggle, onRe
         <RepairProgress
           status={request.status}
           aside={showChat ? <ChatButton requestId={request.id} /> : null}
+          history={<StatusHistory history={request.statusHistory ?? []} id={`history-${request.id}`} />}
         />
 
         <dl className="info-pairs my-request-details">
+          {/* Л 10: відповідальний майстер — ім'я з його акаунта */}
+          <dt>Майстер</dt>
+          <dd>{request.technicianName || 'Майстра ще не призначено'}</dd>
           <dt>Пристрій</dt>
           <dd>{[request.deviceType, request.brand, request.model].filter(Boolean).join(' ')}</dd>
           <dt>Опис проблеми</dt>

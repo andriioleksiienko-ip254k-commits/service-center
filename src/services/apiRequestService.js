@@ -1,5 +1,5 @@
 import { SERVER_UNAVAILABLE_MESSAGE, ServiceError, isAbortError } from './ServiceError.js'
-import { toRequest, toRequestInput, toRequestList } from './requestContract.js'
+import { toRequest, toRequestInput, toRequestList, toTechnicianList } from './requestContract.js'
 
 // Л 3.2: адаптер того самого контракту для сумісного REST API через fetch.
 // Л 4: сервер Express (server/), сесія в HttpOnly cookie надсилається автоматично
@@ -13,6 +13,8 @@ import { toRequest, toRequestInput, toRequestList } from './requestContract.js'
 //   GET    /requests/mine  -> 200, заявки активного клієнта (Л 6)
 //   POST   /requests/:id/review { rating, comment } -> 200, заявка з відгуком (Л 6)
 //   DELETE /requests/:id   -> 204 без тіла | 404
+//   POST   /requests/:id/assign -> 200 заявка з майстром | 409 { message, request } (Л 10)
+//   GET    /technicians    -> 200 [{ id, name }] (Л 10)
 // Інший формат фактичного API адаптують тут, а не в компонентах.
 // Автоматичного повернення до mock при помилці немає.
 export function createApiRequestService(baseUrl) {
@@ -65,9 +67,11 @@ export function createApiRequestService(baseUrl) {
         details?.message || fallback,
         {
           code: response.status === 404 ? 'NOT_FOUND'
-            : response.status === 422 ? 'VALIDATION' : 'HTTP',
+            : response.status === 422 ? 'VALIDATION'
+              : response.status === 409 ? 'CONFLICT' : 'HTTP',
           status: response.status,
           errors: details?.errors,
+          record: details?.request,
         },
       )
     }
@@ -145,6 +149,27 @@ export function createApiRequestService(baseUrl) {
 
     async delete(id) {
       await request(recordPath(id), { method: 'DELETE' })
+    },
+
+    // Л 10: майстра визначає сесія на сервері, тіло запиту порожнє
+    async assign(id) {
+      try {
+        return toRequest(await request(`${recordPath(id)}/assign`, { method: 'POST' }))
+      } catch (error) {
+        // 409: разом із повідомленням — актуальний запис (хто вже взяв заявку)
+        if (error?.code === 'CONFLICT' && error.record) {
+          try {
+            error.record = toRequest(error.record)
+          } catch {
+            error.record = undefined
+          }
+        }
+        throw error
+      }
+    },
+
+    async getTechnicians({ signal } = {}) {
+      return toTechnicianList(await request('/technicians', { signal }))
     },
   }
 }

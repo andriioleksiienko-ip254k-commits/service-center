@@ -51,3 +51,46 @@ test('помилка всередині зміни зупиняє операці
   })).toThrow('зайнята пошта')
   expect(fs.readFileSync(store.USERS_FILE, 'utf8')).toBe(before)
 })
+
+// Л 10: одноразове призначення майстрів наявним заявкам
+test('без майстрів оновлення не позначається виконаним', () => {
+  expect(store.migrateRequests()).toBeNull()
+  expect(JSON.parse(fs.readFileSync(store.REQUESTS_FILE, 'utf8')).migrations).toBeUndefined()
+})
+
+test('непризначені заявки — по черзі фактичним майстрам; решта полів і наявні призначення лишаються', () => {
+  store.updateUsers((users) => {
+    users.push({ id: 'usr-c', name: 'Клієнт', role: 'customer' })
+    users.push({ id: 'tech-a', name: 'Майстер А', role: 'technician' })
+    users.push({ id: 'tech-b', name: 'Майстер Б', role: 'technician' })
+  })
+  store.updateRequests((data) => {
+    data.requests = [
+      { id: 'req-001', serviceIds: ['srv-001'], status: 'paid', createdAt: '2026-11-01T10:00:00.000Z',
+        review: { rating: 5, comment: '', createdAt: '2026-11-03T10:00:00.000Z' },
+        messages: [{ id: 'm1', authorId: 'tech-b', authorRole: 'technician', text: 'Готово', createdAt: '2026-11-02T10:00:00.000Z' }] },
+      { id: 'req-002', serviceId: 'srv-003', technicianId: 'tech-b' },
+      { id: 'req-003', serviceIds: ['srv-001'], status: 'in_progress' },
+      { id: 'req-004', serviceIds: ['srv-001'], technicianId: '' },
+    ]
+  })
+  expect(store.migrateRequests()).toEqual({ assigned: 3, technicians: 2 })
+  const [r1, r2, r3, r4] = store.readRequests()
+  expect([r1.technicianId, r2.technicianId, r3.technicianId, r4.technicianId]).toEqual(['tech-a', 'tech-b', 'tech-b', 'tech-a'])
+  expect(r1).toMatchObject({ status: 'paid', review: { rating: 5 }, messages: [{ id: 'm1' }] })
+  expect(r2.serviceId).toBe('srv-003')
+  // Історія — лише з відомими датами
+  expect(r1.statusHistory).toEqual([{ status: 'new', changedAt: '2026-11-01T10:00:00.000Z' }])
+  expect(r3.statusHistory).toEqual([])
+})
+
+test('повторний запуск нічого не перепризначає; нові заявки лишаються без майстра', () => {
+  store.updateRequests((data) => {
+    data.requests.push({ id: 'req-005', serviceIds: ['srv-001'], technicianId: '' })
+    data.requests[0].technicianId = 'tech-b' // збережене призначення після «Взяти в роботу»
+  })
+  expect(store.migrateRequests()).toBeNull()
+  const records = store.readRequests()
+  expect(records[0].technicianId).toBe('tech-b')
+  expect(records.find((r) => r.id === 'req-005').technicianId).toBe('')
+})

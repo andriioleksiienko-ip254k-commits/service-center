@@ -1,4 +1,5 @@
 import { serviceIdsOf } from './requestValidation.js'
+import { matchesTechnician, readTechnicianFilter } from './statusHistory.js'
 
 // Л 8: чисті функції списку заявок майстра (раніше всередині useRequestFilters).
 // Правила не змінено.
@@ -8,12 +9,14 @@ export const RATING_FILTERS = ['all', '1', '2', '3', '4', '5']
 
 // Значення з адреси -> допустимі параметри; невідомі значення стають значеннями за замовчуванням.
 // «Без відгуку» завжди скидає вибір конкретної оцінки.
-export function readRequestParams(raw, items) {
+// Л 10: technician — all | mine | none | id майстра (technicians — список акаунтів або null).
+export function readRequestParams(raw, items, technicians = null) {
   const service = items.some((item) => item.id === raw.service) ? raw.service : 'all'
   const review = REVIEW_FILTERS.includes(raw.review) ? raw.review : 'all'
   const rating = review !== 'without' && RATING_FILTERS.includes(raw.rating) ? raw.rating : 'all'
   const sort = REQUEST_SORTS.includes(raw.sort) ? raw.sort : 'service'
-  return { query: raw.query ?? '', service, review, rating, sort }
+  const technician = readTechnicianFilter(raw.technician, technicians)
+  return { query: raw.query ?? '', service, review, rating, sort, technician }
 }
 
 function compareRequests(a, b, sort, names) {
@@ -62,8 +65,9 @@ function requestNumber(id) {
 //   unreadIds: Set id заявок, де поточний майстер має непрочитані повідомлення (Л 9);
 //              ті самі дані, що й дзвіночок. «Спочатку непрочитані»: група з непрочитаними
 //              вгорі, усередині обох груп — звичний порядок (за послугою).
-export function filterRequests(requests, items, params, { unreadIds = new Set() } = {}) {
-  const { query, service, review, rating, sort } = params
+//   currentUserId: id поточного майстра — для варіанта «Мої заявки» (Л 10).
+export function filterRequests(requests, items, params, { unreadIds = new Set(), currentUserId = '' } = {}) {
+  const { query, service, review, rating, sort, technician = 'all' } = params
   const names = new Map(items.map((item) => [item.id, item.name]))
   const normalizedQuery = query.trim().toLocaleLowerCase('uk')
 
@@ -82,6 +86,7 @@ export function filterRequests(requests, items, params, { unreadIds = new Set() 
     const matchesReview = review === 'all' || (review === 'with' ? hasReview : !hasReview)
     const matchesRating = rating === 'all' || request.review?.rating === Number(rating)
     return text.includes(normalizedQuery) && matchesService && matchesReview && matchesRating
+      && matchesTechnician(request, technician, currentUserId)
   })
 
   if (sort === 'unread-first') {

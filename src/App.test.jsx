@@ -19,6 +19,8 @@ const { api, auth } = vi.hoisted(() => ({
     updateStatus: vi.fn(),
     getMine: vi.fn(),
     addReview: vi.fn(),
+    assign: vi.fn(),
+    getTechnicians: vi.fn(),
   },
   auth: {
     getCurrentUser: vi.fn(),
@@ -64,6 +66,7 @@ function renderApp(route, user) {
 beforeEach(() => {
   Object.values(api).forEach((fn) => fn.mockReset())
   Object.values(auth).forEach((fn) => fn.mockReset())
+  api.getTechnicians.mockResolvedValue([])
 })
 
 describe('розділ майстра /requests', () => {

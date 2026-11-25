@@ -7,3 +7,14 @@ export function formatDateTime(value) {
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? '' : formatter.format(date)
 }
+
+// Л 10: компактний формат для історії статусів, наприклад «25.11.2026, 10:15»
+const shortFormatter = new Intl.DateTimeFormat('uk-UA', {
+  day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+})
+
+export function formatShortDateTime(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : shortFormatter.format(date)
+}

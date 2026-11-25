@@ -16,7 +16,7 @@ const run = (raw) => filterRequests(requests, items, readRequestParams(raw, item
 describe('параметри з адреси', () => {
   test('невідомі значення → значення за замовчуванням', () => {
     expect(readRequestParams({ service: 'nope', review: 'x', rating: '9', sort: 'x' }, items))
-      .toEqual({ query: '', service: 'all', review: 'all', rating: 'all', sort: 'service' })
+      .toEqual({ query: '', service: 'all', review: 'all', rating: 'all', sort: 'service', technician: 'all' })
   })
 
   test('«Без відгуку» скидає вибір оцінки', () => {
@@ -84,5 +84,21 @@ describe('Л 9: «Спочатку непрочитані»', () => {
     expect(unreadRun({ sort: 'unread-first', review: 'with' }, ['req-004'])[0]).toBe('req-004')
     expect(unreadRun({ sort: 'unread-first', review: 'without' }, ['req-004'])).toEqual(['req-002'])
     expect(unreadRun({ sort: 'unread-first' }, [])).toEqual(run({ sort: 'service' }))
+  })
+})
+
+describe('Л 10: фільтр «Майстер»', () => {
+  const assigned = requests.map((r, index) => ({ ...r, technicianId: ['tech-a', '', 'tech-b', 'tech-a'][index] }))
+  const pick = (raw, unread = []) => filterRequests(
+    assigned, items, readRequestParams(raw, items, [{ id: 'tech-a' }, { id: 'tech-b' }]),
+    { unreadIds: new Set(unread), currentUserId: 'tech-a' },
+  ).map((r) => r.id)
+
+  test('поєднується з пошуком, відгуками й «Спочатку непрочитані»', () => {
+    expect(pick({ technician: 'mine' }).sort()).toEqual(['req-001', 'req-004'])
+    expect(pick({ technician: 'none' })).toEqual(['req-002'])
+    expect(pick({ technician: 'tech-b', query: 'ноутбук' })).toEqual(['req-003'])
+    expect(pick({ technician: 'mine', review: 'with', sort: 'unread-first' }, ['req-004'])).toEqual(['req-004', 'req-001'])
+    expect(pick({ technician: 'tech-z' })).toHaveLength(4)
   })
 })

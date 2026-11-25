@@ -20,6 +20,7 @@ const BOTTOM_GAP = 40 // px: «користувач унизу історії»
 export default function RequestChatDialog({ requestId, onClose, onChanged }) {
   const dialogRef = useRef(null)
   const listRef = useRef(null)
+  const inputRef = useRef(null)
   const [state, setState] = useState({ status: 'loading', messages: [], requestStatus: '', error: '' })
   const [hasNewBelow, setHasNewBelow] = useState(false)
   const [text, setText] = useState('')
@@ -154,7 +155,12 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
     } catch (error) {
       if (aliveRef.current) setSendError(errorMessage(error)) // текст лишається в полі
     } finally {
-      if (aliveRef.current) setIsSending(false)
+      if (aliveRef.current) {
+        setIsSending(false)
+        // Кнопка на час надсилання заблокована й втрачає фокус — повертаємо його в поле,
+        // щоб можна було писати далі (і Escape лишався всередині панелі)
+        inputRef.current?.focus()
+      }
     }
   }
 
@@ -246,6 +252,7 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
         <form className="chat-form" onSubmit={handleSend} noValidate>
           <label htmlFor={`chat-input-${requestId}`} className="visually-hidden">Повідомлення</label>
           <textarea
+            ref={inputRef}
             id={`chat-input-${requestId}`}
             value={text}
             rows={3}

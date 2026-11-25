@@ -2570,6 +2570,124 @@ form[aria-busy='true'] .form-fieldset {
   margin: 0;
 }
 
+/* ---------- Л 10: історія статусів і відповідальний майстер ---------- */
+
+.status-history {
+  margin-top: var(--space-4);
+}
+
+.status-panel .status-history {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.status-history-title {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.status-history-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Вертикальна лінія з точками: від найдавнішого до найновішого */
+.status-history-list {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 28rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-history-item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+}
+
+.status-history-item::before {
+  content: '';
+  position: absolute;
+  top: 0.4em;
+  left: 0.2rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+.status-history-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.1em;
+  bottom: calc(-1 * var(--space-2) - 0.3em);
+  left: calc(0.5rem - 1px);
+  width: 2px;
+  background: var(--color-border-strong);
+}
+
+.status-history-warning::before {
+  background: #c58a00;
+}
+
+.status-history-success::before {
+  background: var(--color-success, #1f7a4d);
+}
+
+.status-history-neutral::before {
+  background: var(--color-text-muted);
+}
+
+.status-history-label {
+  font-weight: 600;
+}
+
+.status-history-item time {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.technician-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  max-width: 48rem;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.technician-panel p {
+  margin: 0;
+}
+
+.technician-unassigned {
+  color: var(--color-text-muted);
+}
+
+.technician-panel .technician-error {
+  flex-basis: 100%;
+}
+
+.cell-technician {
+  white-space: nowrap;
+}
+
+.technician-none {
+  color: var(--color-text-muted);
+}
+
 /* ---------- Службові стани ---------- */
 
 .empty-state,

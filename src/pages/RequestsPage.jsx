@@ -63,6 +63,9 @@ export default function RequestsPage({ items }) {
         sort={filters.sort}
         review={filters.review}
         rating={filters.rating}
+        technician={filters.technician}
+        technicians={filters.technicians}
+        onTechnicianChange={filters.setTechnician}
         onQueryChange={filters.setQuery}
         onServiceChange={filters.setService}
         onSortChange={filters.setSort}

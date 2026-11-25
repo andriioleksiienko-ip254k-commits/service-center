@@ -10,6 +10,9 @@ export default function RequestFilters({
   sort,
   review,
   rating,
+  technician = 'all',
+  technicians = [],
+  onTechnicianChange = () => {},
   onQueryChange,
   onServiceChange,
   onSortChange,
@@ -44,6 +47,22 @@ export default function RequestFilters({
             <option key={item.id} value={item.id}>
               {item.name} (від {item.price} грн)
             </option>
+          ))}
+        </select>
+      </FormField>
+
+      {/* Л 10: відповідальний майстер; варіанти з імен — з акаунтів майстрів */}
+      <FormField id="requests-technician" label="Майстер">
+        <select
+          id="requests-technician"
+          value={technician}
+          onChange={(event) => onTechnicianChange(event.target.value)}
+        >
+          <option value="all">Усі майстри</option>
+          <option value="mine">Мої заявки</option>
+          <option value="none">Без майстра</option>
+          {technicians.map((entry) => (
+            <option key={entry.id} value={entry.id}>{entry.name}</option>
           ))}
         </select>
       </FormField>

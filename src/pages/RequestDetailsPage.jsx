@@ -12,6 +12,7 @@ import StatusBadge from '../components/requests/StatusBadge.jsx'
 import StatusForm from '../components/requests/StatusForm.jsx'
 import ChatButton from '../components/chat/ChatButton.jsx'
 import ReviewView from '../components/reviews/ReviewView.jsx'
+import StatusHistory from '../components/requests/StatusHistory.jsx'
 import { formatDateTime } from '../domain/formatDate.js'
 
 // /requests/:requestId (лише майстер): збережений запис зі знімка провайдера.
@@ -20,10 +21,11 @@ import { formatDateTime } from '../domain/formatDate.js'
 // Недоступність послуги впливає лише на нові замовлення, тут послуги показуються всі.
 // Л 3.2: показується лише після успішного читання (RequestsGate), тому
 // «Заявку не знайдено» не з'являється до завершення завантаження.
+// Л 10: відповідальний майстер і «Взяти в роботу»; історія статусів під формою статусу.
 export default function RequestDetailsPage({ items }) {
   const { requestId } = useParams()
   const navigate = useNavigate()
-  const { requests, isMutating, updateRequestStatus } = useRequests()
+  const { requests, isMutating, updateRequestStatus, assignRequest } = useRequests()
   const pageAlive = useAliveRef()
   const activeId = useRef(requestId)
   useEffect(() => {
@@ -32,6 +34,8 @@ export default function RequestDetailsPage({ items }) {
   }, [requestId])
   const deleteWithConfirmation = useDeleteRequest(items)
   const [error, setError] = useState('')
+  const [assignError, setAssignError] = useState('')
+  const [assigning, setAssigning] = useState(false)
   const request = requests.find((entry) => entry.id === requestId)
 
   if (!request) {
@@ -58,6 +62,17 @@ export default function RequestDetailsPage({ items }) {
     else if (!result.cancelled) setError(result.message)
   }
 
+  // Статус не змінюється: його майстер вибирає окремо у формі нижче
+  async function handleAssign() {
+    if (isMutating) return
+    setAssignError('')
+    setAssigning(true)
+    const result = await assignRequest(request.id)
+    if (!pageAlive.current) return
+    setAssigning(false)
+    if (!result.ok) setAssignError(result.message)
+  }
+
   return (
     <>
       <div className="page-header">
@@ -73,6 +88,22 @@ export default function RequestDetailsPage({ items }) {
         </div>
       </div>
       {error && <p role="alert" className="form-alert">{error}</p>}
+      <section className="technician-panel" aria-labelledby="technician-panel-title">
+        <h2 id="technician-panel-title" className="visually-hidden">Відповідальний майстер</h2>
+        {request.technicianId ? (
+          <p className="technician-assigned">
+            Майстер: <strong>{request.technicianName || 'акаунт не знайдено'}</strong>
+          </p>
+        ) : (
+          <>
+            <p className="technician-unassigned">Майстра ще не призначено</p>
+            <AppButton onClick={handleAssign} disabled={isMutating}>
+              {assigning ? 'Призначення…' : 'Взяти в роботу'}
+            </AppButton>
+          </>
+        )}
+        {assignError && <p role="alert" className="form-alert form-alert-plain technician-error">{assignError}</p>}
+      </section>
       {/* key: після збереження форма починає з нового поточного статусу */}
       <section className="status-panel" aria-labelledby="status-panel-title">
         <h2 id="status-panel-title" className="visually-hidden">Статус заявки</h2>
@@ -82,6 +113,7 @@ export default function RequestDetailsPage({ items }) {
           disabled={isMutating}
           onSave={(status, message) => updateRequestStatus(request.id, status, message)}
         />
+        <StatusHistory history={request.statusHistory ?? []} id="request-history" headingLevel={3} />
       </section>
       <article className="service-details" aria-label={`Дані заявки ${request.id}`}>
         <dl className="request-details">

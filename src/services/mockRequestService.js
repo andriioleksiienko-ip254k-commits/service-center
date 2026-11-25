@@ -6,6 +6,7 @@ import { validateReview } from '../domain/reviewValidation.js'
 import { quotedNames, unavailableServices } from '../domain/serviceFilters.js'
 import { newestFirst } from '../domain/requestFilters.js'
 import { DEFAULT_STATUS, isRequestStatus } from '../data/requestStatuses.js'
+import { initialHistory, technicianIdOf, withStatusChange } from '../domain/statusHistory.js'
 import { services } from '../data/services.js'
 
 // Л 3.2: mock-адаптер контракту заявок. Джерело: localStorage цього браузера
@@ -112,9 +113,12 @@ function requireRole(role) {
 
 // Л 6: ім'я й пошта клієнта — з актуального акаунта (клієнт міг змінити їх у профілі);
 // для старих записів без власника лишаються збережені значення
+// Л 10: ім'я відповідального майстра — з його акаунта
 function withCustomer(record, users) {
   const user = users.find((entry) => entry.id === record.customerId)
-  return user ? { ...record, customerName: user.name, customerEmail: user.email } : record
+  const technician = users.find((entry) => entry.id === technicianIdOf(record) && entry.role === 'technician')
+  const withTechnician = { ...record, technicianName: technician?.name ?? '' }
+  return user ? { ...withTechnician, customerName: user.name, customerEmail: user.email } : withTechnician
 }
 
 function findRecord(records, id) {
@@ -156,6 +160,7 @@ export const mockRequestService = {
     }
     const { nextNumber, records } = read()
     // Ім'я й пошту клієнта зберігаємо в заявці, щоб майстер знав, з ким зв'язатися
+    const createdAt = new Date().toISOString()
     const record = {
       id: `req-${String(nextNumber).padStart(3, '0')}`,
       ...value,
@@ -163,7 +168,9 @@ export const mockRequestService = {
       customerName: customer.name,
       customerEmail: customer.email,
       status: DEFAULT_STATUS, // кожна нова заявка — «Нова»
-      createdAt: new Date().toISOString(),
+      createdAt,
+      statusHistory: initialHistory(createdAt), // Л 10
+      technicianId: '',
     }
     write({ nextNumber: nextNumber + 1, records: [...records, record] })
     return { ...record }
@@ -181,7 +188,7 @@ export const mockRequestService = {
       nextNumber,
       records: records.map((entry) => (entry.id === id ? record : entry)),
     })
-    return { ...record }
+    return withCustomer({ ...record }, readUsers())
   },
 
   // Л 5: змінюється лише статус; послуги, пристрій, опис і бюджет лишаються
@@ -196,21 +203,53 @@ export const mockRequestService = {
     requireRole('technician')
     const { nextNumber, records } = read()
     const previous = findRecord(records, id)
-    const record = { ...previous, status }
+    // Л 10: запис в історії — лише коли статус справді змінився
+    const record = { ...previous, status, statusHistory: withStatusChange(previous, status, new Date().toISOString()) }
     write({
       nextNumber,
       records: records.map((entry) => (entry.id === id ? record : entry)),
     })
-    return { ...record }
+    return withCustomer({ ...record }, readUsers())
   },
 
   // Л 6: заявки активного клієнта (customerId збігається з id у сесії), новіші першими
   async getMine({ signal } = {}) {
     await before('getMine', signal)
     const customer = requireRole('customer')
+    const users = readUsers()
     return read().records
       .filter((record) => record.customerId === customer.id)
       .sort(newestFirst)
+      .map((record) => withCustomer(record, users))
+  },
+
+  // Л 10: «Взяти в роботу» — майстер із сесії; уже взяту іншим заявку не перепризначаємо
+  async assign(id) {
+    await before('assign')
+    const technician = requireRole('technician')
+    const { nextNumber, records } = read()
+    const previous = findRecord(records, id)
+    const users = readUsers()
+    const assigned = technicianIdOf(previous)
+    if (assigned === technician.id) return withCustomer({ ...previous }, users)
+    if (assigned) {
+      throw new ServiceError('Цю заявку вже взяв інший майстер', {
+        code: 'CONFLICT',
+        status: 409,
+        record: withCustomer({ ...previous }, users),
+      })
+    }
+    const record = { ...previous, technicianId: technician.id }
+    write({ nextNumber, records: records.map((entry) => (entry.id === id ? record : entry)) })
+    return withCustomer({ ...record }, users)
+  },
+
+  async getTechnicians({ signal } = {}) {
+    await before('getTechnicians', signal)
+    requireRole('technician')
+    return readUsers()
+      .filter((user) => user.role === 'technician')
+      .map((user) => ({ id: user.id, name: user.name }))
   },
 
   // Л 6: один відгук на заявку — лише власник, лише після оплати
@@ -237,7 +276,7 @@ export const mockRequestService = {
       nextNumber,
       records: records.map((entry) => (entry.id === id ? record : entry)),
     })
-    return { ...record }
+    return withCustomer({ ...record }, readUsers())
   },
 
   async delete(id) {

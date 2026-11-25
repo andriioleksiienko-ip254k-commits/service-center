@@ -18,6 +18,8 @@ const { api, auth, chat } = vi.hoisted(() => ({
     updateStatus: vi.fn(),
     getMine: vi.fn(),
     addReview: vi.fn(),
+    assign: vi.fn(),
+    getTechnicians: vi.fn(),
   },
   auth: {
     getCurrentUser: vi.fn(),
@@ -92,6 +94,7 @@ beforeEach(() => {
   chat.getNotifications.mockResolvedValue(noNotifications)
   chat.getMessages.mockResolvedValue({ requestId: 'req-004', status: 'new', messages: [], lastReadId: null })
   chat.markRead.mockResolvedValue({ chat: {} })
+  api.getTechnicians.mockResolvedValue([])
 })
 
 describe('статус «Потребує уточнення»', () => {

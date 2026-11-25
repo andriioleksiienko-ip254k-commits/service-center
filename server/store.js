@@ -2,11 +2,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { requests as demoRequests } from '../src/data/requests.js'
+import { assignRoundRobin, statusHistoryOf } from '../src/domain/statusHistory.js'
 
 // Л 7: спільне сховище FixIT Service — два JSON-файли на сервері.
 //   server/data/users.json     [{ id, name, email, phone, role, passwordHash, createdAt }]
-//   server/data/requests.json  { nextNumber, requests: [{ id, customerId, serviceIds, deviceType,
-//                                brand, model, problem, maxCost, status, createdAt, review }] }
+//   server/data/requests.json  { nextNumber, migrations, requests: [{ id, customerId, serviceIds, deviceType,
+//                                brand, model, problem, maxCost, status, createdAt, review,
+//                                messages, reads (Л 9), statusHistory, technicianId (Л 10) }] }
 // Файли не лежать у public/ і не потрапляють у репозиторій (.gitignore).
 // Якщо файлів немає, вони створюються під час першого запуску; наявні записи не змінюються.
 //
@@ -95,6 +97,40 @@ export function updateRequests(change) {
   const result = change(data)
   writeJson(REQUESTS_FILE, data)
   return result
+}
+
+// Л 10: одноразове оновлення наявних заявок (позначка в requests.json → migrations).
+//   * непризначеним заявкам по черзі даємо фактичні акаунти майстрів із users.json;
+//     якщо майстер один — усі непризначені отримує він; наявні призначення не змінюються;
+//   * старим заявкам без statusHistory записуємо лише відомі дати
+//     (запис «Нова» з датою створення, якщо вона є; інакше порожня історія).
+// Статуси, повідомлення, відгуки й решта полів лишаються як були.
+// Після позначки оновлення більше не виконується: нові заявки створюються без майстра,
+// а перезапуск сервера зберігає призначення такими, як їх записано.
+export const TECHNICIAN_MIGRATION = 'assign-technicians-v1'
+
+export function migrateRequests() {
+  const technicianIds = readUsers()
+    .filter((user) => user.role === 'technician')
+    .map((user) => user.id)
+  const data = readJson(REQUESTS_FILE)
+  const done = Array.isArray(data.migrations) ? data.migrations : []
+  if (done.includes(TECHNICIAN_MIGRATION)) return null
+  // Без жодного майстра призначати нікого; спробуємо під час наступного запуску
+  if (technicianIds.length === 0) {
+    console.warn('[store] Немає акаунтів майстрів: наявні заявки поки без призначення.')
+    return null
+  }
+
+  return updateRequests((current) => {
+    const assigned = assignRoundRobin(current.requests, technicianIds)
+    for (const record of current.requests) {
+      if (!Array.isArray(record.statusHistory)) record.statusHistory = statusHistoryOf(record)
+    }
+    current.migrations = [...(Array.isArray(current.migrations) ? current.migrations : []), TECHNICIAN_MIGRATION]
+    console.log(`[store] Наявним заявкам призначено майстрів: ${assigned} (майстрів: ${technicianIds.length}).`)
+    return { assigned, technicians: technicianIds.length }
+  })
 }
 
 // Дані користувача, які потрібні інтерфейсу (без хешу пароля)

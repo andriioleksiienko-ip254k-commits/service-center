@@ -17,6 +17,7 @@ export default function RequestTable({ requests, items, onDelete, disabled = fal
             <th scope="col">Номер</th>
             <th scope="col">Статус</th>
             <th scope="col">Послуги</th>
+            <th scope="col">Майстер</th>
             <th scope="col">Пристрій</th>
             <th scope="col">Несправність</th>
             <th scope="col" className="cell-number">Макс. вартість, грн</th>
@@ -41,6 +42,11 @@ export default function RequestTable({ requests, items, onDelete, disabled = fal
                       </li>
                     ))}
                   </ul>
+                </td>
+                <td className="cell-technician">
+                  {request.technicianName
+                    ? <>Майстер: {request.technicianName}</>
+                    : <span className="technician-none">Без майстра</span>}
                 </td>
                 <td>{[request.deviceType, request.brand, request.model].filter(Boolean).join(' ')}</td>
                 <td className="cell-problem">{request.problem}</td>

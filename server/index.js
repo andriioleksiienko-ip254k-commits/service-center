@@ -5,13 +5,14 @@ import express from 'express'
 import session from 'express-session'
 import { PORT, SESSION_SECRET, technicianAccounts } from './config.js'
 import { hashPassword, verifyPassword } from './passwords.js'
-import { DATA_DIR, initStore, readUsers, updateUsers } from './store.js'
+import { DATA_DIR, initStore, migrateRequests, readUsers, updateUsers } from './store.js'
 import { HttpError } from './httpError.js'
 import { formatPhone, normalizePhone } from '../src/domain/authValidation.js'
 import { authRouter } from './routes/auth.js'
 import { profileRouter } from './routes/profile.js'
 import { requestsRouter } from './routes/requests.js'
 import { notificationsRouter } from './routes/notifications.js'
+import { techniciansRouter } from './routes/technicians.js'
 
 // Л 7: сервер FixIT Service — спільні акаунти, профілі й заявки для всіх браузерів.
 // Під час розробки Vite (порт 5173) пересилає запити /api сюди (vite.config.js),
@@ -80,6 +81,7 @@ app.use('/api/auth', authRouter)
 app.use('/api/profile', profileRouter)
 app.use('/api/requests', requestsRouter)
 app.use('/api/notifications', notificationsRouter)
+app.use('/api/technicians', techniciansRouter)
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Невідомий маршрут API.' })
 })
@@ -117,6 +119,8 @@ app.use((error, req, res, _next) => {
 
 initStore()
 await syncTechnicians()
+// Л 10: після синхронізації майстрів — їхні фактичні id для призначення наявних заявок
+migrateRequests()
 app.listen(PORT, () => {
   console.log(`[server] FixIT Service API: http://localhost:${PORT}/api`)
   console.log(`[server] Дані: ${DATA_DIR} (users.json, requests.json)`)

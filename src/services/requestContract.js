@@ -3,6 +3,7 @@ import { serviceIdsOf, validateRequest } from '../domain/requestValidation.js'
 import { normalizeStatus } from '../data/requestStatuses.js'
 import { normalizeReview } from '../domain/reviewValidation.js'
 import { ServiceError } from './ServiceError.js'
+import { statusHistoryOf, technicianIdOf } from '../domain/statusHistory.js'
 
 /*
  * Л 3.2: контракт сервісу заявок на ремонт. Його реалізують
@@ -21,6 +22,8 @@ import { ServiceError } from './ServiceError.js'
  *   createdAt: string      // Л 6: ISO-дата створення ('' для старих записів)
  *   review: null | { rating: 1–5, comment, createdAt }  // Л 6: один відгук після оплати
  *   chat: { total, unread, lastUnreadAt, lastUnreadText }  // Л 9: підсумок чату для поточного користувача
+ *   statusHistory: [{ status, changedAt }]  // Л 10: від найдавнішого; [] — дат ще немає
+ *   technicianId: string, technicianName: string  // Л 10: відповідальний майстер ('' — не призначено)
  * }
  * Старий запис із одним serviceId читається як заявка з однією послугою,
  * запис без status (або з невідомим кодом) — як заявка зі статусом 'new'.
@@ -35,15 +38,19 @@ import { ServiceError } from './ServiceError.js'
  *                          Л 9: message — пояснення (обов'язкове для 'needs_clarification' на сервері)
  * getMine({ signal })     -> Promise<Request[]>        Л 6: заявки активного клієнта, новіші першими
  * addReview(id, input)    -> Promise<Request>          Л 6: власник, статус paid, відгуку ще немає
+ * assign(id)              -> Promise<Request>          Л 10: «Взяти в роботу» — майстер із сесії;
+ *                          CONFLICT (+record з актуальним майстром), якщо заявку вже взяв інший
+ * getTechnicians({ signal }) -> Promise<{ id, name }[]> Л 10: акаунти майстрів для фільтра
  * create() завжди ставить status 'new'; update() статус не змінює.
  *
  * Відмова: Promise відхиляється ServiceError з code:
  *   VALIDATION (+errors за полями), NOT_FOUND, BAD_DATA, MOCK_FAILURE,
- *   STORAGE_READ, STORAGE_WRITE, NETWORK, HTTP (+status), CONFIG.
+ *   STORAGE_READ, STORAGE_WRITE, NETWORK, HTTP (+status), CONFIG, CONFLICT.
  * Скасування читання відхиляє Promise з DOMException name='AbortError'.
  */
 export const REQUEST_SERVICE_METHODS = [
   'getAll', 'getById', 'create', 'update', 'delete', 'updateStatus', 'getMine', 'addReview',
+  'assign', 'getTechnicians',
 ]
 
 // Команда запису: ті самі правила, що й у формі; лишаються тільки дозволені поля
@@ -109,7 +116,21 @@ export function toRequest(value) {
     createdAt: typeof value.createdAt === 'string' ? value.createdAt : '',
     review: normalizeReview(value.review),
     chat: normalizeChat(value.chat),
+    // Л 10: некоректні записи історії відкидаються; стара заявка — лише відомі дати
+    statusHistory: statusHistoryOf(value),
+    technicianId: technicianIdOf(value),
+    technicianName: typeof value.technicianName === 'string' ? value.technicianName : '',
   }
+}
+
+// Л 10: список майстрів для фільтра
+export function toTechnicianList(value) {
+  if (!Array.isArray(value)) {
+    throw new ServiceError('Джерело повернуло некоректний список майстрів.', { code: 'BAD_DATA' })
+  }
+  return value
+    .filter((entry) => entry && typeof entry.id === 'string' && entry.id && typeof entry.name === 'string')
+    .map((entry) => ({ id: entry.id, name: entry.name }))
 }
 
 export function toRequestList(value) {

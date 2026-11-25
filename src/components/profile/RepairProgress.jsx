@@ -9,7 +9,8 @@ import { progressSteps } from '../../domain/progress.js'
 // жовтим, поруч жовта позначка, «Ремонт завершено» й «Оплачена» лишаються майбутніми.
 // Під шкалою завжди пояснення поточного статусу.
 // Л 9: aside — вміст поруч із поясненням статусу (кнопка «Чат»)
-export default function RepairProgress({ status, aside = null }) {
+// Л 10: history — блок «Історія статусів» одразу під шкалою
+export default function RepairProgress({ status, aside = null, history = null }) {
   const steps = progressSteps(status) // стан етапів — чиста функція (src/domain/progress.js)
   const { clientMessage, tone } = findStatus(status)
   const stateText = { done: 'пройдено', current: 'поточний етап', future: 'ще попереду' }
@@ -43,6 +44,7 @@ export default function RepairProgress({ status, aside = null }) {
           )
         })}
       </ol>
+      {history}
       <div className="progress-message-row">
         <p className={`progress-message progress-message-${tone}`}>{clientMessage}</p>
         {aside}
