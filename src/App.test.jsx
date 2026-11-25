@@ -108,7 +108,7 @@ describe('розділ майстра /requests', () => {
     await user.click(screen.getByRole('button', { name: 'Зберегти статус' }))
 
     expect(await screen.findByText('Статус заявки оновлено')).toBeInTheDocument()
-    expect(api.updateStatus).toHaveBeenCalledWith('req-004', 'in_progress')
+    expect(api.updateStatus).toHaveBeenCalledWith('req-004', 'in_progress', '')
     const heading = screen.getByRole('heading', { name: 'Заявка req-004' }).parentElement
     expect(within(heading).getByText('У роботі')).toBeInTheDocument()
 

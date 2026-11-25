@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import useChat from './useChat.js'
 import {
   REQUEST_SORTS,
   RATING_FILTERS,
@@ -30,7 +31,9 @@ export default function useRequestFilters(requests, items) {
     sort: searchParams.get('sort'),
   }, items)
   const { query, service, review, rating, sort } = params
-  const visibleRequests = filterRequests(requests, items, params)
+  // Л 9: непрочитані — з тих самих даних, що й дзвіночок і кружечки
+  const { unreadIds } = useChat()
+  const visibleRequests = filterRequests(requests, items, params, { unreadIds })
 
   function setParameter(name, value, defaultValue, replace = false) {
     const next = new URLSearchParams(searchParams)

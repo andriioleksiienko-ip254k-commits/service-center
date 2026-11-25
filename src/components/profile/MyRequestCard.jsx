@@ -2,13 +2,22 @@ import { Link } from 'react-router'
 import StatusBadge from '../requests/StatusBadge.jsx'
 import RepairProgress from './RepairProgress.jsx'
 import ReviewBlock from './ReviewBlock.jsx'
+import ChatButton from '../chat/ChatButton.jsx'
+import UnreadDot from '../chat/UnreadDot.jsx'
+import useChat from '../../hooks/useChat.js'
+import { CLARIFICATION_STATUS } from '../../domain/chat.js'
 import { servicesOfRequest } from '../../domain/requestServices.js'
 import { formatDateTime } from '../../domain/formatDate.js'
 
 // Л 6: одна заявка в «Мої заявки». Заголовок — кнопка з aria-expanded:
 // згорнута картка показує номер, дату, послуги й статус; розкрита — прогрес,
 // пристрій, опис, послуги, бюджет і блок відгуку.
+// Л 9: червоний кружечок біля заголовка — непрочитані повідомлення майстра;
+// кнопка «Чат» — коли потрібне уточнення або вже є листування.
 export default function MyRequestCard({ request, items, expanded, onToggle, onReviewSaved }) {
+  const { unreadFor } = useChat()
+  const unread = unreadFor(request.id)
+  const showChat = request.status === CLARIFICATION_STATUS || (request.chat?.total ?? 0) > 0 || unread > 0
   const requestServices = servicesOfRequest(request, items)
   const names = requestServices.map((entry) => entry.name).join(', ')
   const date = formatDateTime(request.createdAt)
@@ -26,7 +35,10 @@ export default function MyRequestCard({ request, items, expanded, onToggle, onRe
         >
           <span className="my-request-chevron" aria-hidden="true">▸</span>
           <span className="my-request-summary">
-            <span className="my-request-number">Заявка {request.id}</span>
+            <span className="my-request-number">
+              Заявка {request.id}
+              <UnreadDot count={unread} label="нові повідомлення від майстра" />
+            </span>
             {date && <span className="my-request-date">{date}</span>}
             <span className="my-request-services">{names}</span>
           </span>
@@ -35,7 +47,10 @@ export default function MyRequestCard({ request, items, expanded, onToggle, onRe
       </h3>
 
       <div id={panelId} className="my-request-panel" hidden={!expanded}>
-        <RepairProgress status={request.status} />
+        <RepairProgress
+          status={request.status}
+          aside={showChat ? <ChatButton requestId={request.id} /> : null}
+        />
 
         <dl className="info-pairs my-request-details">
           <dt>Пристрій</dt>

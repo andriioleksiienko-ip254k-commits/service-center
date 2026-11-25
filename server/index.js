@@ -11,6 +11,7 @@ import { formatPhone, normalizePhone } from '../src/domain/authValidation.js'
 import { authRouter } from './routes/auth.js'
 import { profileRouter } from './routes/profile.js'
 import { requestsRouter } from './routes/requests.js'
+import { notificationsRouter } from './routes/notifications.js'
 
 // Л 7: сервер FixIT Service — спільні акаунти, профілі й заявки для всіх браузерів.
 // Під час розробки Vite (порт 5173) пересилає запити /api сюди (vite.config.js),
@@ -78,6 +79,7 @@ app.use(session({
 app.use('/api/auth', authRouter)
 app.use('/api/profile', profileRouter)
 app.use('/api/requests', requestsRouter)
+app.use('/api/notifications', notificationsRouter)
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Невідомий маршрут API.' })
 })

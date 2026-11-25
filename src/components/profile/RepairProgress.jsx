@@ -8,7 +8,8 @@ import { progressSteps } from '../../domain/progress.js'
 // «Потребує уточнення» — відгалуження від «У роботі»: етап «У роботі» стає
 // жовтим, поруч жовта позначка, «Ремонт завершено» й «Оплачена» лишаються майбутніми.
 // Під шкалою завжди пояснення поточного статусу.
-export default function RepairProgress({ status }) {
+// Л 9: aside — вміст поруч із поясненням статусу (кнопка «Чат»)
+export default function RepairProgress({ status, aside = null }) {
   const steps = progressSteps(status) // стан етапів — чиста функція (src/domain/progress.js)
   const { clientMessage, tone } = findStatus(status)
   const stateText = { done: 'пройдено', current: 'поточний етап', future: 'ще попереду' }
@@ -42,7 +43,10 @@ export default function RepairProgress({ status }) {
           )
         })}
       </ol>
-      <p className={`progress-message progress-message-${tone}`}>{clientMessage}</p>
+      <div className="progress-message-row">
+        <p className={`progress-message progress-message-${tone}`}>{clientMessage}</p>
+        {aside}
+      </div>
     </div>
   )
 }

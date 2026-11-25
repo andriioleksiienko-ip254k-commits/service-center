@@ -68,3 +68,21 @@ test('«Мої заявки»: новіші першими; без дати — 
   ]
   expect([...list].sort(newestFirst).map((r) => r.id)).toEqual(['req-011', 'req-010', 'req-003', 'req-002'])
 })
+
+describe('Л 9: «Спочатку непрочитані»', () => {
+  const unreadRun = (raw, unread) =>
+    filterRequests(requests, items, readRequestParams(raw, items), { unreadIds: new Set(unread) }).map((r) => r.id)
+
+  test('непрочитані — першими, усередині груп порядок стабільний', () => {
+    const base = run({ sort: 'service' })
+    const unread = ['req-003', 'req-001']
+    const expected = [...base.filter((id) => unread.includes(id)), ...base.filter((id) => !unread.includes(id))]
+    expect(unreadRun({ sort: 'unread-first' }, unread)).toEqual(expected)
+  })
+
+  test('поєднується з фільтрами; без непрочитаних — звичайний порядок', () => {
+    expect(unreadRun({ sort: 'unread-first', review: 'with' }, ['req-004'])[0]).toBe('req-004')
+    expect(unreadRun({ sort: 'unread-first', review: 'without' }, ['req-004'])).toEqual(['req-002'])
+    expect(unreadRun({ sort: 'unread-first' }, [])).toEqual(run({ sort: 'service' }))
+  })
+})

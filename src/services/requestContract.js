@@ -20,6 +20,7 @@ import { ServiceError } from './ServiceError.js'
  *   customerId: string     // Л 6: id клієнта-власника ('' для старих записів)
  *   createdAt: string      // Л 6: ISO-дата створення ('' для старих записів)
  *   review: null | { rating: 1–5, comment, createdAt }  // Л 6: один відгук після оплати
+ *   chat: { total, unread, lastUnreadAt, lastUnreadText }  // Л 9: підсумок чату для поточного користувача
  * }
  * Старий запис із одним serviceId читається як заявка з однією послугою,
  * запис без status (або з невідомим кодом) — як заявка зі статусом 'new'.
@@ -30,7 +31,8 @@ import { ServiceError } from './ServiceError.js'
  * create(input)           -> Promise<Request>          повний збережений запис із новим id
  * update(id, input)       -> Promise<Request>          повний запис із тим самим id; NOT_FOUND
  * delete(id)              -> Promise<undefined>        після підтвердження; NOT_FOUND
- * updateStatus(id, status) -> Promise<Request>         Л 5: лише статус, решта полів без змін
+ * updateStatus(id, status, message) -> Promise<Request> Л 5: лише статус, решта полів без змін;
+ *                          Л 9: message — пояснення (обов'язкове для 'needs_clarification' на сервері)
  * getMine({ signal })     -> Promise<Request[]>        Л 6: заявки активного клієнта, новіші першими
  * addReview(id, input)    -> Promise<Request>          Л 6: власник, статус paid, відгуку ще немає
  * create() завжди ставить status 'new'; update() статус не змінює.
@@ -59,6 +61,17 @@ export function toRequestInput(input) {
 // Мінімальна перевірка структури прочитаного запису й створення окремого об'єкта.
 // Посилання на каталог тут не перевіряється: історичний запис може посилатися
 // на вилучену послугу (як req-003), інтерфейс показує це окремо.
+// Л 9: підсумок чату; відсутній (старий сервер, режим mock) — порожня розмова
+function normalizeChat(value) {
+  const count = (n) => (Number.isInteger(n) && n >= 0 ? n : 0)
+  return {
+    total: count(value?.total),
+    unread: count(value?.unread),
+    lastUnreadAt: typeof value?.lastUnreadAt === 'string' ? value.lastUnreadAt : '',
+    lastUnreadText: typeof value?.lastUnreadText === 'string' ? value.lastUnreadText : '',
+  }
+}
+
 export function toRequest(value) {
   const serviceIds = serviceIdsOf(value)
   const valid = value !== null
@@ -95,6 +108,7 @@ export function toRequest(value) {
     customerId: typeof value.customerId === 'string' ? value.customerId : '',
     createdAt: typeof value.createdAt === 'string' ? value.createdAt : '',
     review: normalizeReview(value.review),
+    chat: normalizeChat(value.chat),
   }
 }
 

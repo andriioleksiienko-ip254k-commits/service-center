@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import { Router } from 'express'
 import { services } from '../../src/data/services.js'
 import { serviceIdsOf, validateRequest } from '../../src/domain/requestValidation.js'
@@ -8,6 +9,14 @@ import { newestFirst } from '../../src/domain/requestFilters.js'
 import { requireRole } from '../middleware.js'
 import { readRequests, readUsers, updateRequests } from '../store.js'
 import { HttpError } from '../httpError.js'
+import {
+  chatSummary,
+  isLaterMessage,
+  messagesOf,
+  readsOf,
+  validateMessage,
+  validateStatusMessage,
+} from '../../src/domain/chat.js'
 
 // Заявки на ремонт (server/data/requests.json).
 //   GET    /api/requests             майстер -> 200 [усі заявки]
@@ -18,14 +27,22 @@ import { HttpError } from '../httpError.js'
 //   PATCH  /api/requests/:id/status  майстер -> 200 заявка | 404 | 422
 //   POST   /api/requests/:id/review  клієнт  -> 200 заявка з відгуком | 403 | 404 | 422
 //   DELETE /api/requests/:id         майстер -> 204 | 404
+// Л 9 — чат у межах заявки (клієнт-власник або майстер):
+//   GET    /api/requests/:id/messages        -> 200 { requestId, status, messages, lastReadId }
+//   POST   /api/requests/:id/messages {text} -> 201 { message }
+//   POST   /api/requests/:id/read {messageId}-> 200 { chat }  (позначка прочитання поточного користувача)
+//   PATCH  /api/requests/:id/status {status, message} — «Потребує уточнення» вимагає пояснення,
+//          статус і повідомлення записуються одним оновленням заявки
 // Без сесії — 401, з іншою роллю — 403 (requireRole). Власника заявки
 // визначає сесія (req.user.id), а не дані з браузера.
 export const requestsRouter = Router()
 
 // Відповідь для React: старий запис { serviceId } стає { serviceIds: [..] },
 // відсутній статус — 'new'. Ім'я, пошту й телефон клієнта беремо з його акаунта.
-function toResponse(record, users) {
-  const { serviceId: _legacy, ...rest } = record
+// Л 9: самі повідомлення й позначки прочитання не входять у список заявок —
+// замість них короткий підсумок чату для поточного користувача (viewerId).
+function toResponse(record, users, viewer) {
+  const { serviceId: _legacy, messages: _messages, reads: _reads, ...rest } = record
   const customer = users.find((user) => user.id === record.customerId)
   return {
     ...rest,
@@ -37,6 +54,36 @@ function toResponse(record, users) {
     customerName: customer?.name ?? '',
     customerEmail: customer?.email ?? '',
     customerPhone: customer?.phone ?? '',
+    chat: chatSummary(record, viewer),
+  }
+}
+
+// Л 9: доступ до розмови — майстер (бачить усі заявки свого розділу) або клієнт-власник
+function assertChatAccess(user, record) {
+  if (user.role === 'technician') return
+  if (user.role === 'customer' && record.customerId === user.id) return
+  throw new HttpError(403, { message: 'Ця розмова вам недоступна.' })
+}
+
+// Нове повідомлення: автора, його роль і час визначає сервер (за сесією)
+function newMessage(author, text) {
+  return {
+    id: `msg-${crypto.randomUUID()}`,
+    authorId: author.id,
+    authorRole: author.role,
+    text,
+    createdAt: new Date().toISOString(),
+  }
+}
+
+// Повідомлення для React з ім'ям і роллю автора
+function toMessageResponse(message, users, viewerId) {
+  const author = users.find((user) => user.id === message.authorId)
+  return {
+    ...message,
+    authorName: author?.name ?? 'Користувач',
+    authorRole: author?.role ?? message.authorRole ?? '',
+    own: message.authorId === viewerId,
   }
 }
 
@@ -64,7 +111,7 @@ function validatedInput(body) {
 
 requestsRouter.get('/', requireRole('technician'), (req, res) => {
   const users = readUsers()
-  res.json(readRequests().map((record) => toResponse(record, users)))
+  res.json(readRequests().map((record) => toResponse(record, users, req.user)))
 })
 
 // Маршрут /mine оголошено до /:id, інакше 'mine' сприймався б як номер заявки
@@ -73,13 +120,13 @@ requestsRouter.get('/mine', requireRole('customer'), (req, res) => {
   const mine = readRequests()
     .filter((record) => record.customerId === req.user.id)
     .sort(newestFirst)
-  res.json(mine.map((record) => toResponse(record, users)))
+  res.json(mine.map((record) => toResponse(record, users, req.user)))
 })
 
 requestsRouter.get('/:id', requireRole('technician'), (req, res) => {
   const record = readRequests().find((entry) => entry.id === req.params.id)
   if (!record) throw notFound()
-  res.json(toResponse(record, readUsers()))
+  res.json(toResponse(record, readUsers(), req.user))
 })
 
 requestsRouter.post('/', requireRole('customer'), (req, res) => {
@@ -104,7 +151,7 @@ requestsRouter.post('/', requireRole('customer'), (req, res) => {
     data.requests.push(created)
     return created
   })
-  res.status(201).json(toResponse(record, readUsers()))
+  res.status(201).json(toResponse(record, readUsers(), req.user))
 })
 
 requestsRouter.put('/:id', requireRole('technician'), (req, res) => {
@@ -117,19 +164,82 @@ requestsRouter.put('/:id', requireRole('technician'), (req, res) => {
     data.requests[index] = { ...previous, ...value, id: previous.id, updatedAt: new Date().toISOString() }
     return data.requests[index]
   })
-  res.json(toResponse(record, readUsers()))
+  res.json(toResponse(record, readUsers(), req.user))
 })
 
 requestsRouter.patch('/:id/status', requireRole('technician'), (req, res) => {
   const status = req.body?.status
   if (!isRequestStatus(status)) throw validationError({ status: 'Виберіть статус зі списку.' })
+  // Л 9: «Потребує уточнення» — лише з поясненням (після видалення крайніх пробілів)
+  const message = validateStatusMessage(status, req.body?.message)
+  if (!message.ok) throw validationError({ message: message.error })
 
+  // Статус і пояснення — одне оновлення запису: або збережено обидва, або нічого
   const record = updateRequests((data) => {
     const index = findIndexOrThrow(data, req.params.id)
-    data.requests[index] = { ...data.requests[index], status, updatedAt: new Date().toISOString() }
+    const current = data.requests[index]
+    const next = { ...current, status, updatedAt: new Date().toISOString() }
+    if (message.value) {
+      // Нове пояснення додається до тієї самої розмови; попереднє листування лишається
+      next.messages = [...messagesOf(current), newMessage(req.user, message.value)]
+    }
+    data.requests[index] = next
+    return next
+  })
+  res.json(toResponse(record, readUsers(), req.user))
+})
+
+requestsRouter.get('/:id/messages', requireRole('customer', 'technician'), (req, res) => {
+  const record = readRequests().find((entry) => entry.id === req.params.id)
+  if (!record) throw notFound()
+  assertChatAccess(req.user, record)
+  const users = readUsers()
+  res.json({
+    requestId: record.id,
+    status: normalizeStatus(record.status),
+    messages: messagesOf(record).map((message) => toMessageResponse(message, users, req.user.id)),
+    lastReadId: readsOf(record)[req.user.id] ?? '',
+  })
+})
+
+requestsRouter.post('/:id/messages', requireRole('customer', 'technician'), (req, res) => {
+  const text = validateMessage(req.body?.text)
+  if (!text.ok) throw validationError({ text: text.error })
+
+  const message = updateRequests((data) => {
+    const index = findIndexOrThrow(data, req.params.id)
+    const current = data.requests[index]
+    assertChatAccess(req.user, current)
+    const created = newMessage(req.user, text.value)
+    // Решта полів заявки (статус, послуги, відгук) лишається без змін.
+    // Власне повідомлення одразу вважається прочитаним автором.
+    data.requests[index] = {
+      ...current,
+      messages: [...messagesOf(current), created],
+      reads: { ...readsOf(current), [req.user.id]: created.id },
+    }
+    return created
+  })
+  res.status(201).json({ message: toMessageResponse(message, readUsers(), req.user.id) })
+})
+
+requestsRouter.post('/:id/read', requireRole('customer', 'technician'), (req, res) => {
+  const messageId = req.body?.messageId
+  const record = updateRequests((data) => {
+    const index = findIndexOrThrow(data, req.params.id)
+    const current = data.requests[index]
+    assertChatAccess(req.user, current)
+    const messages = messagesOf(current)
+    if (!messages.some((message) => message.id === messageId)) {
+      throw validationError({ messageId: 'Повідомлення не знайдено в цій розмові.' })
+    }
+    // Позначка окрема для кожного користувача й рухається лише вперед
+    if (isLaterMessage(messages, messageId, readsOf(current)[req.user.id])) {
+      data.requests[index] = { ...current, reads: { ...readsOf(current), [req.user.id]: messageId } }
+    }
     return data.requests[index]
   })
-  res.json(toResponse(record, readUsers()))
+  res.json({ chat: chatSummary(record, req.user) })
 })
 
 requestsRouter.post('/:id/review', requireRole('customer'), (req, res) => {
@@ -151,7 +261,7 @@ requestsRouter.post('/:id/review', requireRole('customer'), (req, res) => {
     data.requests[index] = { ...current, review: { ...result.value, createdAt: new Date().toISOString() } }
     return data.requests[index]
   })
-  res.json(toResponse(record, readUsers()))
+  res.json(toResponse(record, readUsers(), req.user))
 })
 
 requestsRouter.delete('/:id', requireRole('technician'), (req, res) => {

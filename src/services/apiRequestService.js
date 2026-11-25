@@ -129,10 +129,11 @@ export function createApiRequestService(baseUrl) {
       }))
     },
 
-    async updateStatus(id, status) {
+    // Л 9: статус і пояснення (для «Потребує уточнення») — один запит
+    async updateStatus(id, status, message = '') {
       const record = toRequest(await request(`${recordPath(id)}/status`, {
         method: 'PATCH',
-        body: { status },
+        body: { status, message },
       }))
       if (record.id !== id) {
         throw new ServiceError('Джерело повернуло запис з іншим ідентифікатором.', {

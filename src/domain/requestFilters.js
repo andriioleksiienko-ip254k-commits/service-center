@@ -2,7 +2,7 @@ import { serviceIdsOf } from './requestValidation.js'
 
 // Л 8: чисті функції списку заявок майстра (раніше всередині useRequestFilters).
 // Правила не змінено.
-export const REQUEST_SORTS = ['service', 'cost-asc', 'cost-desc', 'rating-desc', 'rating-asc']
+export const REQUEST_SORTS = ['service', 'cost-asc', 'cost-desc', 'rating-desc', 'rating-asc', 'unread-first']
 export const REVIEW_FILTERS = ['all', 'with', 'without']
 export const RATING_FILTERS = ['all', '1', '2', '3', '4', '5']
 
@@ -59,7 +59,10 @@ function requestNumber(id) {
 
 // Пошук, фільтри й сортування разом. requests не змінюється (повертається новий масив).
 //   params: результат readRequestParams
-export function filterRequests(requests, items, params) {
+//   unreadIds: Set id заявок, де поточний майстер має непрочитані повідомлення (Л 9);
+//              ті самі дані, що й дзвіночок. «Спочатку непрочитані»: група з непрочитаними
+//              вгорі, усередині обох груп — звичний порядок (за послугою).
+export function filterRequests(requests, items, params, { unreadIds = new Set() } = {}) {
   const { query, service, review, rating, sort } = params
   const names = new Map(items.map((item) => [item.id, item.name]))
   const normalizedQuery = query.trim().toLocaleLowerCase('uk')
@@ -81,5 +84,10 @@ export function filterRequests(requests, items, params) {
     return text.includes(normalizedQuery) && matchesService && matchesReview && matchesRating
   })
 
+  if (sort === 'unread-first') {
+    return visible.sort((a, b) => (
+      (unreadIds.has(b.id) - unreadIds.has(a.id)) || compareRequests(a, b, 'service', names)
+    ))
+  }
   return visible.sort((a, b) => compareRequests(a, b, sort, names))
 }

@@ -103,9 +103,10 @@ export default function RequestsProvider({ children }) {
   }
 
   // Л 5: зміна лише статусу; запис у знімку замінюється повною відповіддю сервісу
-  function updateRequestStatus(id, status) {
+  // Л 9: message — пояснення клієнту, зберігається тим самим запитом
+  function updateRequestStatus(id, status, message = '') {
     return mutate(
-      () => requestService.updateStatus(id, status),
+      () => requestService.updateStatus(id, status, message),
       (previous, record) => previous.map((entry) => (
         entry.id === id ? record : entry
       )),

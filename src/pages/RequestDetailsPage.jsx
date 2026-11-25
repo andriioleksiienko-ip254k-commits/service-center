@@ -10,6 +10,7 @@ import { servicesOfRequest } from '../domain/requestServices.js'
 import { estimateTotal } from '../domain/requestValidation.js'
 import StatusBadge from '../components/requests/StatusBadge.jsx'
 import StatusForm from '../components/requests/StatusForm.jsx'
+import ChatButton from '../components/chat/ChatButton.jsx'
 import ReviewView from '../components/reviews/ReviewView.jsx'
 import { formatDateTime } from '../domain/formatDate.js'
 
@@ -65,6 +66,7 @@ export default function RequestDetailsPage({ items }) {
           <StatusBadge status={request.status} />
         </div>
         <div className="page-header-actions">
+          <ChatButton requestId={request.id} />
           <Link className="app-button app-button-primary" to={`${path}/edit`}>
             Редагувати заявку
           </Link>
@@ -78,7 +80,7 @@ export default function RequestDetailsPage({ items }) {
           key={`${request.id}-${request.status}`}
           status={request.status}
           disabled={isMutating}
-          onSave={(status) => updateRequestStatus(request.id, status)}
+          onSave={(status, message) => updateRequestStatus(request.id, status, message)}
         />
       </section>
       <article className="service-details" aria-label={`Дані заявки ${request.id}`}>

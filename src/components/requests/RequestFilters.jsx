@@ -90,6 +90,7 @@ export default function RequestFilters({
           <option value="cost-desc">Вартість: спочатку більша</option>
           <option value="rating-desc">Оцінка: спочатку вищі</option>
           <option value="rating-asc">Оцінка: спочатку нижчі</option>
+          <option value="unread-first">Спочатку непрочитані</option>
         </select>
       </FormField>
 

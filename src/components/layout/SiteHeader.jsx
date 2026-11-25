@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import MainNav from '../navigation/MainNav.jsx'
 import AppButton from '../ui/AppButton.jsx'
+import NotificationBell from '../chat/NotificationBell.jsx'
 import useAuth from '../../hooks/useAuth.js'
 import useServiceSelection from '../../hooks/useServiceSelection.js'
 
@@ -55,6 +56,7 @@ export default function SiteHeader({ title, links }) {
 
           {user && (
             <>
+              <NotificationBell />
               <span className="account-name">
                 {user.name}
                 <span className="account-role">

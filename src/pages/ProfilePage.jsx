@@ -20,9 +20,10 @@ export default function ProfilePage({ items }) {
             <ProfileForm key={user.id} />
           </div>
         </Section>
-        <Section id="profile-requests" title="Мої заявки">
+        {/* Заголовок «Мої заявки» з кнопкою «Оновити заявки» рендерить MyRequests */}
+        <section id="profile-requests" aria-labelledby="profile-requests-title">
           <MyRequests items={items} />
-        </Section>
+        </section>
       </div>
     </>
   )

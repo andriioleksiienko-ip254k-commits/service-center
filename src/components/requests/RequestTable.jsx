@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import AppButton from '../ui/AppButton.jsx'
 import { servicesOfRequest } from '../../domain/requestServices.js'
 import StatusBadge from './StatusBadge.jsx'
+import ChatButton from '../chat/ChatButton.jsx'
 
 // Таблиця вже відібраних і впорядкованих заявок (подання рядків із RequestsPage Л 2.2).
 // onDelete отримує конкретний запис; операція видаляє його за стабільним id.
@@ -51,6 +52,7 @@ export default function RequestTable({ requests, items, onDelete, disabled = fal
                 </td>
                 <td>
                   <div className="table-actions">
+                    <ChatButton requestId={request.id} />
                     <Link to={path}>Переглянути<span className="visually-hidden"> {request.id}</span></Link>
                     <Link to={`${path}/edit`}>Редагувати<span className="visually-hidden"> {request.id}</span></Link>
                     <AppButton variant="danger" onClick={() => onDelete(request)} disabled={disabled}>
