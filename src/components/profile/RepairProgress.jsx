@@ -1,17 +1,8 @@
 import { findStatus } from '../../data/requestStatuses.js'
 import { progressSteps } from '../../domain/progress.js'
 
-// Л 6: шкала прогресу ремонту для клієнта.
-// Основний перебіг: Очікує підтвердження → Прийнята → Техніку отримано →
-// У роботі → Ремонт завершено → Оплачена. Пройдені етапи — з галочкою,
-// поточний — виділений, майбутні — сірі.
-// «Потребує уточнення» — відгалуження від «У роботі»: етап «У роботі» стає
-// жовтим, поруч жовта позначка, «Ремонт завершено» й «Оплачена» лишаються майбутніми.
-// Під шкалою завжди пояснення поточного статусу.
-// Л 9: aside — вміст поруч із поясненням статусу (кнопка «Чат»)
-// Л 10: history — блок «Історія статусів» одразу під шкалою
 export default function RepairProgress({ status, aside = null, history = null }) {
-  const steps = progressSteps(status) // стан етапів — чиста функція (src/domain/progress.js)
+  const steps = progressSteps(status)
   const { clientMessage, tone } = findStatus(status)
   const stateText = { done: 'пройдено', current: 'поточний етап', future: 'ще попереду' }
 

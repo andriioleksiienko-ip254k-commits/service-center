@@ -1,8 +1,6 @@
 import useRequests from '../../hooks/useRequests.js'
 import AppButton from '../ui/AppButton.jsx'
 
-// Сторінки розділу заявок показуються лише після успішного читання знімка:
-// до цього не можна стверджувати ні «заявок немає», ні «заявку не знайдено».
 export default function RequestsGate({ children }) {
   const { status, error, reload } = useRequests()
 

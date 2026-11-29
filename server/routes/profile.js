@@ -4,10 +4,6 @@ import { requireRole } from '../middleware.js'
 import { publicUser, updateUsers } from '../store.js'
 import { HttpError } from '../httpError.js'
 
-// Л 7: особисті дані поточного користувача.
-//   PATCH /api/profile { name, email, phone } -> 200 { user } | 401 | 422 { errors }
-// id, роль і пароль не змінюються, тому сесія й заявки лишаються прив'язаними.
-// Пошта й телефон повторно перевіряються на унікальність.
 export const profileRouter = Router()
 
 profileRouter.patch('/', requireRole('customer', 'technician'), (req, res) => {

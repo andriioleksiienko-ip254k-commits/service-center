@@ -1,12 +1,7 @@
 import { SERVER_UNAVAILABLE_MESSAGE, ServiceError } from './ServiceError.js'
 
-// Л 4: запити автентифікації до сервера Express (server/routes/auth.js).
-// Л 7: стандартний режим (VITE_DATA_SOURCE=api за замовчуванням).
-// Профіль: PATCH /api/profile.
-// Cookie сесії HttpOnly: JavaScript його не читає, браузер надсилає сам.
 const AUTH_BASE = '/api/auth'
 
-// url — повна відносна адреса API, наприклад '/api/auth/me' або '/api/profile'
 async function send(url, { method = 'GET', body } = {}) {
   let response
   try {
@@ -32,7 +27,6 @@ async function send(url, { method = 'GET', body } = {}) {
   }
 
   if (!response.ok) {
-    // 5xx без пояснення від Express — сервер вимкнений (відповідь проксі Vite)
     const fallback = response.status >= 500 ? SERVER_UNAVAILABLE_MESSAGE : 'Сервер не виконав дію.'
     throw new ServiceError(data?.message || fallback, {
       code: response.status === 422 ? 'VALIDATION' : 'HTTP',

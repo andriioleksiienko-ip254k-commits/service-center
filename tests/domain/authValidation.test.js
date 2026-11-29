@@ -8,7 +8,7 @@ import {
   validateLogin,
   validateProfile,
   validateRegistration,
-} from './authValidation.js'
+} from '../../src/domain/authValidation.js'
 
 const valid = {
   name: 'Анна',
@@ -53,7 +53,7 @@ describe('нормалізація пошти й телефону', () => {
     expect(formatPhone('380671234567')).toBe('+380 67 123 45 67')
     expect(formatPhone('12345678901')).toBe('+12345678901')
     expect(samePhone('067 123 45 67', '+380671234567')).toBe(true)
-    expect(samePhone('', '')).toBe(false) // порожні номери не «збігаються»
+    expect(samePhone('', '')).toBe(false)
   })
 })
 

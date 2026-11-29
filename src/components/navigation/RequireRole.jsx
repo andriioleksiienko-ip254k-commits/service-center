@@ -2,12 +2,6 @@ import { Link, Navigate, useLocation } from 'react-router'
 import PageHeading from '../ui/PageHeading.jsx'
 import useAuth from '../../hooks/useAuth.js'
 
-// Л 4: захист сторінок у React. roles — хто може бачити вміст.
-//   гість       -> сторінка входу; після входу повернемо на цю адресу (state.from)
-//   інша роль   -> пояснення без даних
-// Л 4.1: у локальному режимі сервіс заявок теж перевіряє роль за сесією (401/403).
-// Л 6: redirects — куди одразу відправити іншу роль замість повідомлення,
-// наприклад { technician: '/requests' } для профілю клієнта.
 export default function RequireRole({ roles, redirects = {}, children }) {
   const { user, status } = useAuth()
   const location = useLocation()

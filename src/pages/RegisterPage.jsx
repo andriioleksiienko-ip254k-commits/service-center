@@ -28,9 +28,6 @@ const FIELDS = [
   { name: 'passwordRepeat', label: 'Повторіть пароль', type: 'password', autoComplete: 'new-password' },
 ]
 
-// /register — реєстрація клієнта. Роль customer призначається автоматично,
-// поля вибору ролі немає. Л 4.1: після успіху — сторінка входу з повідомленням;
-// адреса, з якої почали (наприклад, чернетка заявки), передається далі.
 export default function RegisterPage() {
   const { user, register } = useAuth()
   const { selectedCount } = useServiceSelection()
@@ -65,7 +62,6 @@ export default function RegisterPage() {
 
     setIsSubmitting(true)
     try {
-      // Повтор пароля теж передаємо: сервіс перевіряє ті самі правила
       const created = await register({ ...result.value, passwordRepeat: values.passwordRepeat })
       navigate('/login', { replace: true, state: { from, registeredEmail: created.email } })
     } catch (error) {

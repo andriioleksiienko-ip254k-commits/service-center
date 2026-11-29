@@ -1,7 +1,5 @@
 import useAuth from '../../hooks/useAuth.js'
 
-// Л 7: якщо під час відкриття сайту сервер не відповів (GET /api/auth/me),
-// пояснюємо причину. Каталог працює й без сервера, а вхід і заявки — ні.
 export default function ServerStatusBanner() {
   const { sessionError } = useAuth()
   if (!sessionError) return null

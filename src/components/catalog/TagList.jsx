@@ -1,4 +1,3 @@
-// Теги послуги маленькими плашками; список переноситься на новий рядок
 export default function TagList({ tags = [] }) {
   if (tags.length === 0) return null
 

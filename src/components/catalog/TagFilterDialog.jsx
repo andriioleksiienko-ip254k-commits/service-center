@@ -1,17 +1,12 @@
 import { useRef, useState } from 'react'
 import AppButton from '../ui/AppButton.jsx'
 
-// Л 4: кнопка «Обрати теги» + модальне вікно <dialog> «Фільтр за тегами».
-// Поки вікно відкрите, вибір — це чернетка (draft). «Застосувати» передає її
-// у фільтр, «Скасувати» та Escape закривають вікно без змін, «Очистити»
-// прибирає всі теги лише в чернетці.
-// tags: усі теги каталогу; selectedTags: застосовані; onApply(масив): новий фільтр.
 export default function TagFilterDialog({ tags, selectedTags, onApply }) {
   const dialogRef = useRef(null)
   const [draft, setDraft] = useState(selectedTags)
 
   function open() {
-    setDraft(selectedTags) // чернетка починається з поточного фільтра
+    setDraft(selectedTags)
     dialogRef.current?.showModal()
   }
 
@@ -28,7 +23,6 @@ export default function TagFilterDialog({ tags, selectedTags, onApply }) {
   }
 
   function apply() {
-    // Порядок як у загальному списку тегів (за абеткою)
     onApply(tags.filter((tag) => draft.includes(tag)))
     close()
   }
@@ -39,7 +33,6 @@ export default function TagFilterDialog({ tags, selectedTags, onApply }) {
         Обрати теги{selectedTags.length > 0 ? ` (${selectedTags.length})` : ''}
       </AppButton>
 
-      {/* Escape закриває <dialog> сам; фільтр при цьому не змінюється */}
       <dialog
         ref={dialogRef}
         className="tag-dialog"

@@ -6,16 +6,9 @@ import { errorMessage } from '../../services/ServiceError.js'
 import { CHAT_MESSAGE_MAX, isLaterMessage, validateMessage } from '../../domain/chat.js'
 import { formatDateTime } from '../../domain/formatDate.js'
 
-// Л 9: спільна панель чату за заявкою — модальне вікно <dialog> справа, поверх сторінки.
-// Відкривається через ChatProvider.openChat(requestId, кнопка); URL не змінюється.
-//   requestId — заявка; onClose — закрити (фокус поверне провайдер);
-//   onChanged — повідомити, що змінилися непрочитані (оновити дзвіночок і кружечки).
-// Повідомлення оновлюються раз на POLL_MS, поки панель відкрита.
-// Прочитаним вважається лише те, що користувач справді бачить: панель відкрита,
-// вкладка активна, повідомлення не нижче поточної позиції прокрутки.
 export const POLL_MS = 10_000
 const ROLE_LABEL = { technician: 'майстер', customer: 'клієнт' }
-const BOTTOM_GAP = 40 // px: «користувач унизу історії»
+const BOTTOM_GAP = 40
 
 export default function RequestChatDialog({ requestId, onClose, onChanged }) {
   const dialogRef = useRef(null)
@@ -26,20 +19,21 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
   const [text, setText] = useState('')
   const [sendError, setSendError] = useState('')
   const [isSending, setIsSending] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [updatedAt, setUpdatedAt] = useState(null)
 
-  const messagesRef = useRef([]) // актуальні повідомлення для обробників і таймера
-  const atBottomRef = useRef(true) // спершу показуємо останні повідомлення
-  const lastReadRef = useRef('') // позначка прочитання поточного користувача
+  const messagesRef = useRef([])
+  const atBottomRef = useRef(true)
+  const lastReadRef = useRef('')
   const markingRef = useRef(false)
   const aliveRef = useRef(true)
 
-  // Модальне вікно: showModal дає затемнення, фокус усередині й Escape
   useEffect(() => {
     const dialog = dialogRef.current
     aliveRef.current = true
     if (dialog && !dialog.open) {
       if (typeof dialog.showModal === 'function') dialog.showModal()
-      else dialog.setAttribute('open', '') // середовища без підтримки showModal (тести)
+      else dialog.setAttribute('open', '')
     }
     return () => {
       aliveRef.current = false
@@ -47,7 +41,6 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
     }
   }, [])
 
-  // Позначити прочитаним до останнього повідомлення, яке видно в панелі
   const markSeen = useCallback(() => {
     const list = listRef.current
     if (!list || document.visibilityState !== 'visible' || markingRef.current) return
@@ -65,13 +58,12 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
         lastReadRef.current = seenId
         onChanged?.()
       })
-      .catch(() => {}) // спробуємо під час наступної прокрутки чи оновлення
+      .catch(() => {})
       .finally(() => {
         markingRef.current = false
       })
   }, [requestId, onChanged])
 
-  // Завантаження й оновлення повідомлень (стан змінюється лише після відповіді сервера)
   const load = useCallback((signal) => chatService.getMessages(requestId, { signal })
     .then((data) => {
       if (!aliveRef.current) return
@@ -80,15 +72,14 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
       if (isLaterMessage(data.messages, data.lastReadId, lastReadRef.current)) {
         lastReadRef.current = data.lastReadId
       }
-      // Нові повідомлення, а користувач читає історію вище — показуємо кнопку, позицію не чіпаємо
       if (previousCount > 0 && data.messages.length > previousCount && !atBottomRef.current) {
         setHasNewBelow(true)
       }
       setState({ status: 'ready', messages: data.messages, requestStatus: data.status, error: '' })
+      setUpdatedAt(new Date())
     })
     .catch((error) => {
       if (error?.name === 'AbortError' || !aliveRef.current) return
-      // Якщо історія вже є, лишаємо її й показуємо помилку
       setState((previous) => ({
         ...previous,
         status: previous.messages.length ? 'ready' : 'error',
@@ -96,24 +87,49 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
       }))
     }), [requestId])
 
+  const timerRef = useRef(null)
+
+  const restartTimer = useCallback(() => {
+    clearInterval(timerRef.current)
+    timerRef.current = setInterval(() => load(), POLL_MS)
+  }, [load])
+
   useEffect(() => {
     const controller = new AbortController()
     load(controller.signal)
-    const timer = setInterval(() => load(), POLL_MS)
+    restartTimer()
+    function refreshWhenVisible() {
+      if (document.visibilityState === 'visible') {
+        load()
+        restartTimer()
+      }
+    }
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+    window.addEventListener('focus', refreshWhenVisible)
     return () => {
       controller.abort()
-      clearInterval(timer) // таймер чату зупиняється після закриття панелі
+      clearInterval(timerRef.current)
+      document.removeEventListener('visibilitychange', refreshWhenVisible)
+      window.removeEventListener('focus', refreshWhenVisible)
     }
-  }, [load])
+  }, [load, restartTimer])
 
-  // Після оновлення списку: якщо користувач унизу — прокрутити до нових; потім позначити видиме
+  function handleRefresh() {
+    if (isRefreshing) return
+    setIsRefreshing(true)
+    restartTimer()
+    load().finally(() => {
+      if (aliveRef.current) setIsRefreshing(false)
+      onChanged?.()
+    })
+  }
+
   useLayoutEffect(() => {
     const list = listRef.current
     if (list && atBottomRef.current) list.scrollTop = list.scrollHeight
     markSeen()
   }, [state.messages, markSeen])
 
-  // Повернення на вкладку: те, що тепер видно, стає прочитаним
   useEffect(() => {
     document.addEventListener('visibilitychange', markSeen)
     return () => document.removeEventListener('visibilitychange', markSeen)
@@ -136,7 +152,7 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
 
   async function handleSend(event) {
     event.preventDefault()
-    if (isSending) return // повторне натискання під час запиту ігнорується
+    if (isSending) return
     const checked = validateMessage(text)
     if (!checked.ok) {
       setSendError(checked.error)
@@ -151,27 +167,22 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
       lastReadRef.current = message.id
       messagesRef.current = [...messagesRef.current, message]
       setState((previous) => ({ ...previous, status: 'ready', messages: messagesRef.current }))
-      setText('') // поле очищується лише після успішної відповіді сервера
+      setText('')
     } catch (error) {
-      if (aliveRef.current) setSendError(errorMessage(error)) // текст лишається в полі
+      if (aliveRef.current) setSendError(errorMessage(error))
     } finally {
       if (aliveRef.current) {
         setIsSending(false)
-        // Кнопка на час надсилання заблокована й втрачає фокус — повертаємо його в поле,
-        // щоб можна було писати далі (і Escape лишався всередині панелі)
         inputRef.current?.focus()
       }
     }
   }
 
-  // Escape (подія cancel) і клік по затемненню закривають панель через провайдер
   function handleCancel(event) {
     event.preventDefault()
     onClose()
   }
 
-  // Escape обробляємо й самі: так панель закривається однаково в усіх браузерах
-  // (і там, де <dialog> не підтримує cancel); preventDefault прибирає подвійний виклик
   function handleKeyDown(event) {
     if (event.key !== 'Escape') return
     event.preventDefault()
@@ -199,10 +210,25 @@ export default function RequestChatDialog({ requestId, onClose, onChanged }) {
             <h2 id={titleId}>Чат за заявкою №{requestId}</h2>
             {state.requestStatus && <StatusBadge status={state.requestStatus} />}
           </div>
-          <button type="button" className="chat-close" onClick={onClose} aria-label="Закрити чат">
-            ×
-          </button>
+          <div className="chat-tools">
+            <button
+              type="button"
+              className="chat-refresh"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+            >
+              {isRefreshing ? 'Оновлення…' : '⟳ Оновити'}
+            </button>
+            <button type="button" className="chat-close" onClick={onClose} aria-label="Закрити чат">
+              ×
+            </button>
+          </div>
         </header>
+        <p className="chat-updated" aria-live="polite">
+          {updatedAt
+            ? `Оновлюється автоматично кожні 10 с · оновлено о ${updatedAt.toLocaleTimeString('uk-UA')}`
+            : 'Оновлюється автоматично кожні 10 с'}
+        </p>
 
         <div className="chat-body">
           <div ref={listRef} className="chat-messages" onScroll={handleScroll} role="log" aria-label="Історія повідомлень">

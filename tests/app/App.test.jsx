@@ -2,13 +2,10 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import App from './App.jsx'
-import { ServiceError } from './services/ServiceError.js'
-import { deferred, seedSelection } from './test/renderWithProviders.jsx'
+import App from '../../src/App.jsx'
+import { ServiceError } from '../../src/services/ServiceError.js'
+import { deferred, seedSelection } from '../helpers/renderWithProviders.jsx'
 
-// Л 8: інтеграційні перевірки. Справжні маршрути App, AppLayout, провайдери,
-// RequireRole, сторінки й requestService/authService (з обгорткою сесії);
-// підмінено лише API-адаптери — без мережі й сервера.
 const { api, auth } = vi.hoisted(() => ({
   api: {
     getAll: vi.fn(),
@@ -30,8 +27,8 @@ const { api, auth } = vi.hoisted(() => ({
     updateProfile: vi.fn(),
   },
 }))
-vi.mock('./services/apiRequestService.js', () => ({ createApiRequestService: () => api }))
-vi.mock('./services/apiAuthService.js', () => ({ apiAuthService: auth }))
+vi.mock('../../src/services/apiRequestService.js', () => ({ createApiRequestService: () => api }))
+vi.mock('../../src/services/apiAuthService.js', () => ({ apiAuthService: auth }))
 
 const technician = { id: 'tech-1', name: 'Олег Майстренко', email: 'master1@fixit.local', phone: '', role: 'technician' }
 const customer = { id: 'usr-1', name: 'Марта', email: 'marta@test.ua', phone: '+380 67 777 11 22', role: 'customer' }
@@ -185,8 +182,6 @@ describe('інші маршрути', () => {
   })
 })
 
-// Дефект A (знайдено в Л 8): після «Вийти» вибрані послуги й поля чернетки лишалися
-// у вкладці й діставалися наступному користувачеві.
 describe('дефект A: вихід очищує чернетку попереднього користувача', () => {
   test('після «Вийти» у шапці 0 послуг, sessionStorage очищено', async () => {
     seedSelection(['srv-001'], { deviceType: '', brand: 'Приватне', model: '', problem: '', maxCost: '' })
@@ -202,8 +197,6 @@ describe('дефект A: вихід очищує чернетку попере�
   })
 })
 
-// Дефект B (знайдено в Л 8): коли серверна сесія завершилася (перезапуск Express,
-// минув строк cookie), шапка показувала ім'я, а кожна дія відповідала «Увійдіть».
 describe('дефект B: відповідь 401 переводить до входу без втрати чернетки', () => {
   test('клієнт надсилає заявку після завершення сесії', async () => {
     seedSelection(['srv-001'], { deviceType: 'Ноутбук', brand: 'HP', model: '', problem: 'Гріється під навантаженням.', maxCost: '900' })
@@ -250,14 +243,14 @@ describe('Л 8: таблиця показує заявки частинами', 
     renderApp('/requests', technician)
 
     await screen.findByText('Відображено 50 із 120 знайдених заявок.')
-    expect(screen.getAllByRole('row')).toHaveLength(51) // + рядок заголовка
+    expect(screen.getAllByRole('row')).toHaveLength(51)
     await user.click(screen.getByRole('button', { name: 'Показати ще 50' }))
     expect(screen.getAllByRole('row')).toHaveLength(101)
     await user.click(screen.getByRole('button', { name: 'Показати ще 20' }))
     expect(screen.getAllByRole('row')).toHaveLength(121)
     expect(screen.queryByText(/Відображено/)).not.toBeInTheDocument()
 
-    await user.type(screen.getByLabelText('Пошук у заявках'), 'req-1') // req-100 … req-120
+    await user.type(screen.getByLabelText('Пошук у заявках'), 'req-1')
     const matched = many.filter((r) => r.id.includes('req-1')).length
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(matched + 1))
     expect(screen.queryByText(/Відображено/)).not.toBeInTheDocument()

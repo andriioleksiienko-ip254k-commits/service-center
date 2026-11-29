@@ -3,12 +3,6 @@ import AvailabilityBadge from './AvailabilityBadge.jsx'
 import TagList from './TagList.jsx'
 import SelectionToggle from './SelectionToggle.jsx'
 
-// item: коректний запис { id, name, tags, description, price, available, ... }
-// selected: чи є послуга в спільному списку заявки (приходить ззовні)
-// onAdd, onRemove: дії над списком; canSelect: false для майстра (кнопку не показуємо)
-// Л 5: недоступна послуга — сіра позначка й неактивне «Додати до заявки»,
-// а «Детальніше» лишається активним.
-// Повний опис — на окремій сторінці /services/:serviceId («Детальніше»).
 export default function ServiceCard({ item, selected, canSelect, onAdd, onRemove }) {
   const detailsPath = `/services/${encodeURIComponent(item.id)}`
   const classNames = ['service-card']

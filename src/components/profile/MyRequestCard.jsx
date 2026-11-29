@@ -10,11 +10,6 @@ import { CLARIFICATION_STATUS } from '../../domain/chat.js'
 import { servicesOfRequest } from '../../domain/requestServices.js'
 import { formatDateTime } from '../../domain/formatDate.js'
 
-// Л 6: одна заявка в «Мої заявки». Заголовок — кнопка з aria-expanded:
-// згорнута картка показує номер, дату, послуги й статус; розкрита — прогрес,
-// пристрій, опис, послуги, бюджет і блок відгуку.
-// Л 9: червоний кружечок біля заголовка — непрочитані повідомлення майстра;
-// кнопка «Чат» — коли потрібне уточнення або вже є листування.
 export default function MyRequestCard({ request, items, expanded, onToggle, onReviewSaved }) {
   const { unreadFor } = useChat()
   const unread = unreadFor(request.id)
@@ -55,7 +50,6 @@ export default function MyRequestCard({ request, items, expanded, onToggle, onRe
         />
 
         <dl className="info-pairs my-request-details">
-          {/* Л 10: відповідальний майстер — ім'я з його акаунта */}
           <dt>Майстер</dt>
           <dd>{request.technicianName || 'Майстра ще не призначено'}</dd>
           <dt>Пристрій</dt>

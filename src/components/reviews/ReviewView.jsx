@@ -1,7 +1,6 @@
 import RatingStars from './RatingStars.jsx'
 import { formatDateTime } from '../../domain/formatDate.js'
 
-// Л 6: збережений відгук у режимі читання (профіль клієнта й деталі заявки майстра)
 export default function ReviewView({ review, title, headingLevel = 3 }) {
   const Heading = `h${headingLevel}`
   const date = formatDateTime(review.createdAt)

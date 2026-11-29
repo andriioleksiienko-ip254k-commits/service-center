@@ -2,12 +2,10 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
-import App from './App.jsx'
-import { ServiceError } from './services/ServiceError.js'
-import { deferred } from './test/renderWithProviders.jsx'
+import App from '../../src/App.jsx'
+import { ServiceError } from '../../src/services/ServiceError.js'
+import { deferred } from '../helpers/renderWithProviders.jsx'
 
-// Л 10: історія статусів, «Взяти в роботу» й фільтр «Майстер». Справжні App, провайдери,
-// сторінки й компоненти; підмінено лише адаптери API та chatService.
 const { api, auth, chat } = vi.hoisted(() => ({
   api: {
     getAll: vi.fn(),
@@ -35,9 +33,9 @@ const { api, auth, chat } = vi.hoisted(() => ({
     getNotifications: vi.fn(),
   },
 }))
-vi.mock('./services/apiRequestService.js', () => ({ createApiRequestService: () => api }))
-vi.mock('./services/apiAuthService.js', () => ({ apiAuthService: auth }))
-vi.mock('./services/chatService.js', () => ({ chatEnabled: true, chatService: chat }))
+vi.mock('../../src/services/apiRequestService.js', () => ({ createApiRequestService: () => api }))
+vi.mock('../../src/services/apiAuthService.js', () => ({ apiAuthService: auth }))
+vi.mock('../../src/services/chatService.js', () => ({ chatEnabled: true, chatService: chat }))
 
 const technician = { id: 'tech-1', name: 'Олег Майстренко', email: 'master1@fixit.local', phone: '', role: 'technician' }
 const customer = { id: 'usr-1', name: 'Марта', email: 'marta@test.ua', phone: '+380 67 777 11 22', role: 'customer' }
@@ -85,7 +83,6 @@ beforeEach(() => {
   chat.markRead.mockResolvedValue({ chat: {} })
   api.getTechnicians.mockResolvedValue([])
 })
-
 
 const technicians = [
   { id: 'tech-1', name: 'Олег Майстренко' },
@@ -191,7 +188,6 @@ describe('профіль клієнта', () => {
     const card = (await screen.findByRole('button', { name: /Заявка req-004/ })).closest('article')
     expect(within(card).getByText('Майстра ще не призначено')).toBeInTheDocument()
     const block = within(card).getByRole('region', { name: 'Історія статусів' })
-    // Блок стоїть одразу після шкали прогресу
     expect(block.previousElementSibling).toHaveClass('progress-steps')
     expect(within(block).getAllByRole('listitem')).toHaveLength(1)
 

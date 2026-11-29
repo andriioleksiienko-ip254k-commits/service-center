@@ -5,18 +5,12 @@ import { requestService } from '../../services/requestService.js'
 import { REVIEW_COMMENT_MAX, validateReview } from '../../domain/reviewValidation.js'
 import { errorMessage } from '../../services/ServiceError.js'
 
-// «1 зірка», «2 зірки», «5 зірок»
 function starsText(value) {
   if (value === 1) return '1 зірка'
   if (value >= 2 && value <= 4) return `${value} зірки`
   return `${value} зірок`
 }
 
-// Л 6: «Оцініть ремонт» у розкритій заявці зі статусом «Оплачена».
-// Оцінка — група радіокнопок (стрілки на клавіатурі змінюють вибір),
-// коментар необов'язковий. Один відгук на заявку: після збереження —
-// «Дякуємо за відгук» і відгук у режимі читання.
-// onSaved(record) — оновлена заявка з полем review.
 export default function ReviewBlock({ request, onSaved }) {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')

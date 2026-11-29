@@ -15,13 +15,6 @@ import ReviewView from '../components/reviews/ReviewView.jsx'
 import StatusHistory from '../components/requests/StatusHistory.jsx'
 import { formatDateTime } from '../domain/formatDate.js'
 
-// /requests/:requestId (лише майстер): збережений запис зі знімка провайдера.
-// Л 4: повний список послуг заявки; вилучені з каталогу позначаються окремо.
-// Л 5: поточний статус біля номера та форма «Змінити статус».
-// Недоступність послуги впливає лише на нові замовлення, тут послуги показуються всі.
-// Л 3.2: показується лише після успішного читання (RequestsGate), тому
-// «Заявку не знайдено» не з'являється до завершення завантаження.
-// Л 10: відповідальний майстер і «Взяти в роботу»; історія статусів під формою статусу.
 export default function RequestDetailsPage({ items }) {
   const { requestId } = useParams()
   const navigate = useNavigate()
@@ -52,7 +45,6 @@ export default function RequestDetailsPage({ items }) {
   const total = estimateTotal(request.serviceIds, items)
   const path = `/requests/${encodeURIComponent(request.id)}`
 
-  // Перехід лише після підтвердженого видалення й лише з актуальної сторінки
   async function handleDelete() {
     if (isMutating) return
     setError('')
@@ -62,7 +54,6 @@ export default function RequestDetailsPage({ items }) {
     else if (!result.cancelled) setError(result.message)
   }
 
-  // Статус не змінюється: його майстер вибирає окремо у формі нижче
   async function handleAssign() {
     if (isMutating) return
     setAssignError('')
@@ -104,7 +95,6 @@ export default function RequestDetailsPage({ items }) {
         )}
         {assignError && <p role="alert" className="form-alert form-alert-plain technician-error">{assignError}</p>}
       </section>
-      {/* key: після збереження форма починає з нового поточного статусу */}
       <section className="status-panel" aria-labelledby="status-panel-title">
         <h2 id="status-panel-title" className="visually-hidden">Статус заявки</h2>
         <StatusForm
@@ -173,7 +163,6 @@ export default function RequestDetailsPage({ items }) {
         </div>
       </article>
 
-      {/* Л 6: відгук клієнта — лише для читання */}
       <section className="customer-review card" aria-labelledby="customer-review-title">
         <h2 id="customer-review-title">Відгук клієнта</h2>
         {request.review
@@ -181,7 +170,6 @@ export default function RequestDetailsPage({ items }) {
           : <p className="details-note">Клієнт ще не залишив відгук.</p>}
       </section>
 
-      {/* Видалення відокремлене від основних дій; підтвердження в useDeleteRequest */}
       <section className="danger-zone" aria-labelledby="delete-request-title">
         <div>
           <h2 id="delete-request-title">Видалення заявки</h2>

@@ -1,5 +1,3 @@
-// Л 4: застосовані теги біля кнопки фільтра. Кожну плашку можна прибрати
-// кнопкою × без повторного відкриття вікна.
 export default function ActiveTags({ tags, onRemove }) {
   if (tags.length === 0) return null
 

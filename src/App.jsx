@@ -16,8 +16,6 @@ import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import { services } from './data/services.js'
 
-// Л 4: roles — кому показувати пункт меню (без roles — усім).
-// Доступ до самих сторінок перевіряє RequireRole, а до даних — сервер.
 const navigationLinks = [
   { to: '/', label: 'Головна', end: true },
   { to: '/services', label: 'Каталог послуг' },
@@ -28,7 +26,6 @@ const navigationLinks = [
 export default function App() {
   return (
     <Routes>
-      {/* Маршрут без path: спільна оболонка, що не додає сегмента до адреси */}
       <Route
         element={(
           <AppLayout title="FixIT Service" links={navigationLinks} items={services} />
@@ -36,7 +33,6 @@ export default function App() {
       >
         <Route index element={<HomePage />} />
 
-        {/* Група шляхів без власного елемента */}
         <Route path="services">
           <Route index element={<CatalogContainer items={services} />} />
           <Route path=":serviceId" element={<ServiceDetailsPage items={services} />} />
@@ -45,7 +41,6 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
 
-        {/* Оформлення заявки — лише клієнт */}
         <Route
           path="repair-request"
           element={(
@@ -55,7 +50,6 @@ export default function App() {
           )}
         />
 
-        {/* Профіль клієнта; гість — до входу, майстер — до свого розділу заявок */}
         <Route
           path="profile"
           element={(
@@ -65,10 +59,8 @@ export default function App() {
           )}
         />
 
-        {/* Старі посилання на створення заявки ведуть до оформлення */}
         <Route path="requests/new" element={<LegacyNewRequestRedirect />} />
 
-        {/* Робоче місце майстра з власною вкладеною оболонкою та Outlet */}
         <Route
           path="requests"
           element={(

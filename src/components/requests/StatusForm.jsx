@@ -4,11 +4,6 @@ import FormField from '../ui/FormField.jsx'
 import { REQUEST_STATUSES } from '../../data/requestStatuses.js'
 import { CHAT_MESSAGE_MAX, CLARIFICATION_STATUS, validateStatusMessage } from '../../domain/chat.js'
 
-// Л 5: «Змінити статус» у деталях заявки (лише майстер).
-// Список — усі статуси, «Оплачена» виставляється вручну.
-// Л 9: для «Потребує уточнення» — обов'язкове поле «Що потрібно уточнити?».
-// onSave(status, message) надсилає статус і пояснення одним запитом і повертає { ok, message };
-// якщо збереження не вдалося, введений текст лишається у формі.
 export default function StatusForm({ status, onSave, disabled }) {
   const [value, setValue] = useState(status)
   const [message, setMessage] = useState('')
@@ -32,7 +27,6 @@ export default function StatusForm({ status, onSave, disabled }) {
     const result = await onSave(value, checked.value)
     setIsSaving(false)
     if (!result.ok) {
-      // Помилка поля від сервера показується під полем, решта — під формою
       if (result.errors?.message) setMessageError(result.errors.message)
       else setError(result.message || 'Не вдалося змінити статус.')
     }

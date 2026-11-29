@@ -4,17 +4,13 @@ import useAuth from '../hooks/useAuth.js'
 import { chatEnabled, chatService } from '../services/chatService.js'
 import RequestChatDialog from '../components/chat/RequestChatDialog.jsx'
 
-// Л 9: одне джерело даних для дзвіночка й червоних кружечків — GET /api/notifications.
-// Оновлення раз на POLL_MS, поки користувач у системі; після виходу таймер зупиняється.
-// Тут же живе єдиний екземпляр RequestChatDialog: усі точки входу викликають openChat.
-// URL під час відкриття й закриття не змінюється.
 export const POLL_MS = 10_000
 const EMPTY = { items: [], unreadTotal: 0 }
 
 export default function ChatProvider({ children }) {
   const { user } = useAuth()
   const [notifications, setNotifications] = useState(EMPTY)
-  const [openChatState, setOpenChatState] = useState(null) // { requestId, opener }
+  const [openChatState, setOpenChatState] = useState(null)
   const activeUserId = chatEnabled ? user?.id : undefined
 
   const refreshNotifications = useCallback(async () => {
@@ -22,7 +18,6 @@ export default function ChatProvider({ children }) {
     try {
       setNotifications(await chatService.getNotifications())
     } catch {
-      // Сповіщення — допоміжні: збій не заважає роботі, спробуємо під час наступного оновлення
     }
   }, [])
 
@@ -36,7 +31,7 @@ export default function ChatProvider({ children }) {
     const timer = setInterval(load, POLL_MS)
     return () => {
       active = false
-      clearInterval(timer) // вихід з акаунта або зміна користувача
+      clearInterval(timer)
       setNotifications(EMPTY)
     }
   }, [activeUserId])
@@ -47,7 +42,6 @@ export default function ChatProvider({ children }) {
 
   const unreadIds = new Set(notifications.items.map((item) => item.requestId))
 
-  // opener — кнопка, яка відкрила панель: після закриття фокус повертається до неї
   function openChat(requestId, opener) {
     setOpenChatState({ requestId, opener: opener ?? null })
   }
@@ -62,7 +56,6 @@ export default function ChatProvider({ children }) {
     if (openChatState || !closingOpener.current) return
     const opener = closingOpener.current
     closingOpener.current = null
-    // preventScroll: сторінка під панеллю лишається на тій самій позиції
     if (opener.isConnected) opener.focus({ preventScroll: true })
   }, [openChatState])
 

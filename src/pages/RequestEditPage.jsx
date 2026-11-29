@@ -6,16 +6,11 @@ import RequestPage from './RequestPage.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
 import { servicesOfRequest } from '../domain/requestServices.js'
 
-// /requests/:requestId/edit
-// Л 4: редагує лише майстер. Заявку вибирає параметр шляху, послуги — її serviceIds
-// (список послуг тут не змінюється). Вибір клієнта з каталогу тут не використовується.
-// Л 3.1: заявка шукається в поточній колекції RequestsProvider.
 export default function RequestEditPage({ items }) {
   const { requestId } = useParams()
   const navigate = useNavigate()
   const { requests, updateRequest } = useRequests()
   const pageAlive = useAliveRef()
-  // Актуальний id маршруту: відповідь для попередньої заявки не перенаправить з іншої
   const activeId = useRef(requestId)
   useEffect(() => {
     activeId.current = requestId
@@ -43,8 +38,6 @@ export default function RequestEditPage({ items }) {
     )
   }
 
-  // Операція оновлення: id запису не змінюється. Перехід лише після успіху;
-  // після успіху відкриваються деталі збереженого запису.
   async function handleSave(value) {
     const result = await updateRequest(request.id, { ...value, serviceIds: request.serviceIds })
     if (result.ok && pageAlive.current && activeId.current === request.id) {

@@ -2,12 +2,6 @@ import AppButton from '../ui/AppButton.jsx'
 import FormField from '../ui/FormField.jsx'
 import { REQUEST_LIMITS } from '../../domain/requestValidation.js'
 
-// Спільна форма заявки для створення й редагування.
-// Контракт Л 2.1–2.2 збережено (idPrefix, serviceName, draft, onFieldChange, onReset),
-// Л 3.1 додає: errors (видимі помилки за назвами полів), operationError,
-// onFieldBlur, onSubmit, submitLabel, minCost (Л 4: сума цін вибраних послуг);
-// Л 3.2: isSubmitting блокує поля й кнопки під час збереження.
-// Форма не знає, створення це чи оновлення, і не перевіряє значення сама.
 export default function RequestForm({
   idPrefix,
   serviceName,
@@ -32,7 +26,6 @@ export default function RequestForm({
   const hasErrors = Object.keys(errors).length > 0
   const limits = REQUEST_LIMITS
 
-  // aria-describedby: підказка (якщо є) і помилка (якщо показана)
   function describedBy(id, error, hasHint = true) {
     const ids = []
     if (hasHint) ids.push(`${id}-hint`)
@@ -40,7 +33,6 @@ export default function RequestForm({
     return ids.length > 0 ? ids.join(' ') : undefined
   }
 
-  // Спільні props керованого поля: значення з чернетки, помилка, позначка touched
   function fieldProps(field, id, hasHint = true) {
     return {
       id,
@@ -72,7 +64,6 @@ export default function RequestForm({
       {errors.serviceIds && <p role="alert" className="form-alert">{errors.serviceIds}</p>}
       {operationError && <p role="alert" className="form-alert">{operationError}</p>}
 
-      {/* Л 3.2: під час очікування результату поля й кнопки заблоковані, введення не втрачається */}
       <fieldset className="form-fieldset" disabled={isSubmitting}>
         <legend className="visually-hidden">Дані заявки</legend>
         <FormField id={serviceId} label="Послуги заявки">

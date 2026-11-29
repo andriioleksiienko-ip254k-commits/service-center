@@ -1,9 +1,5 @@
 import { BRANCH_FROM, BRANCH_STATUS, PROGRESS_STEPS, normalizeStatus } from '../data/requestStatuses.js'
 
-// Л 8: стан кожного етапу шкали прогресу (раніше всередині RepairProgress).
-//   [{ code, label, state: 'done' | 'current' | 'future', paused, final }]
-// «Потребує уточнення» — відгалуження: поточним лишається «У роботі» (paused),
-// «Ремонт завершено» й «Оплачена» — майбутні. «Оплачена» — фінальний етап (final).
 export function progressSteps(status) {
   const code = normalizeStatus(status)
   const isBranch = code === BRANCH_STATUS

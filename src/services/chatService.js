@@ -2,9 +2,6 @@ import { SERVER_UNAVAILABLE_MESSAGE, ServiceError } from './ServiceError.js'
 import { dataSource } from './requestService.js'
 import { withSessionGuard } from './sessionEvents.js'
 
-// Л 9: чат у межах заявки та сповіщення (сервер Express, server/routes/requests.js
-// і server/routes/notifications.js). Працює в стандартному режимі API;
-// у навчальному режимі mock (localStorage) чат вимкнено.
 export const chatEnabled = dataSource === 'api'
 
 async function send(url, { method = 'GET', body, signal } = {}) {
@@ -13,6 +10,7 @@ async function send(url, { method = 'GET', body, signal } = {}) {
     response = await fetch(url, {
       method,
       signal,
+      cache: 'no-store',
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
@@ -44,21 +42,16 @@ async function send(url, { method = 'GET', body, signal } = {}) {
 
 const path = (requestId) => `/api/requests/${encodeURIComponent(requestId)}`
 
-// 401 з будь-якої дії переводить до входу (як і решта сервісів)
 export const chatService = withSessionGuard({
-  // { requestId, status, messages: [{ id, authorId, authorName, authorRole, own, text, createdAt }], lastReadId }
   getMessages(requestId, { signal } = {}) {
     return send(`${path(requestId)}/messages`, { signal })
   },
-  // { message }
   sendMessage(requestId, text) {
     return send(`${path(requestId)}/messages`, { method: 'POST', body: { text } })
   },
-  // { chat } — підсумок для поточного користувача після позначки прочитання
   markRead(requestId, messageId) {
     return send(`${path(requestId)}/read`, { method: 'POST', body: { messageId } })
   },
-  // { items: [{ requestId, status, unread, lastUnreadAt, excerpt }], unreadTotal }
   getNotifications({ signal } = {}) {
     return send('/api/notifications', { signal })
   },

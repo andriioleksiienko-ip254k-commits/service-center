@@ -9,13 +9,11 @@ export default function RequestsProvider({ children }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [isMutating, setIsMutating] = useState(false)
-  // Л 10: акаунти майстрів для фільтра «Майстер»; null — ще не завантажено
   const [technicians, setTechnicians] = useState(null)
   const activeRead = useRef(null)
   const readVersion = useRef(0)
   const mutationLock = useRef(false)
   const mounted = useRef(false)
-
 
   const fetchSnapshot = useCallback(async () => {
     activeRead.current?.abort()
@@ -43,7 +41,6 @@ export default function RequestsProvider({ children }) {
     }
   }, [])
 
-  
   const reload = useCallback(async () => {
     if (mutationLock.current) return
     setStatus('loading')
@@ -51,13 +48,11 @@ export default function RequestsProvider({ children }) {
     applySnapshot(await fetchSnapshot())
   }, [fetchSnapshot, applySnapshot])
 
-
   useEffect(() => {
     const controller = new AbortController()
     requestService.getTechnicians({ signal: controller.signal })
       .then((list) => setTechnicians(list))
       .catch(() => {
-        // Без списку фільтр усе одно має «Усі», «Мої» й «Без майстра»
         if (!controller.signal.aborted) setTechnicians([])
       })
     return () => controller.abort()
@@ -72,7 +67,6 @@ export default function RequestsProvider({ children }) {
       readVersion.current += 1
     }
   }, [fetchSnapshot, applySnapshot])
-
 
   async function mutate(operation, apply, successMessage) {
     if (mutationLock.current || status !== 'success') {
@@ -93,8 +87,6 @@ export default function RequestsProvider({ children }) {
       }
       return { ok: true, record }
     } catch (cause) {
-      // Л 10: джерело повернуло актуальний запис разом із відмовою (CONFLICT) —
-      // показуємо його, щоб було видно, хто вже взяв заявку
       if (cause?.record && mounted.current) {
         setRequests((previous) => previous.map((entry) => (
           entry.id === cause.record.id ? cause.record : entry
@@ -122,8 +114,6 @@ export default function RequestsProvider({ children }) {
     )
   }
 
-  // Л 5: зміна лише статусу; запис у знімку замінюється повною відповіддю сервісу
-  // Л 9: message — пояснення клієнту, зберігається тим самим запитом
   function updateRequestStatus(id, status, message = '') {
     return mutate(
       () => requestService.updateStatus(id, status, message),
@@ -134,7 +124,6 @@ export default function RequestsProvider({ children }) {
     )
   }
 
-  // Л 10: «Взяти в роботу» — відповідальний майстер із сесії; статус не змінюється
   function assignRequest(id) {
     return mutate(
       () => requestService.assign(id),

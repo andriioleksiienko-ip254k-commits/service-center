@@ -10,17 +10,8 @@ import {
 } from '../domain/authValidation.js'
 import { ServiceError } from './ServiceError.js'
 
-// Л 4.1: вхід і реєстрація без сервера — усе в localStorage цього браузера.
-//   USERS_KEY    [{ id, name, email, phone, role, passwordSalt, passwordHash }]
-//                Л 6.1: phone — номер для входу ('+380 67 123 45 67');
-//                у старих акаунтах клієнтів може бути '' — його додають у профілі
-//   SESSION_KEY  { userId } — лише id активного користувача
-// Роль щоразу береться із запису користувача, а не із сесії.
-// Пароль не зберігається: лише навчальний хеш SHA-256 (Web Crypto) із сіллю.
-// Обмеження доступу діють у межах браузера й призначені лише для демонстрації.
 export const USERS_KEY = 'fixit-service.users.v1'
 export const SESSION_KEY = 'fixit-service.session.v1'
-
 
 function toHex(bytes) {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
@@ -28,7 +19,6 @@ function toHex(bytes) {
 
 async function hashPassword(password, salt) {
   if (!globalThis.crypto?.subtle) {
-    // Web Crypto доступний на localhost і https; за адресою http://192.168… — ні
     throw new ServiceError('Відкрийте застосунок за адресою http://localhost:5173.', {
       code: 'CONFIG',
     })
@@ -55,8 +45,6 @@ function writeJson(key, value) {
   }
 }
 
-// Список акаунтів; демонстраційні майстри додаються, якщо їх ще немає.
-// Л 6.1: майстрам, збереженим раніше без телефону, номер додається з users.js
 export function readUsers() {
   const stored = readJson(USERS_KEY, [])
   const users = Array.isArray(stored) ? stored.filter((user) => user && typeof user.email === 'string') : []
@@ -75,7 +63,6 @@ export function readUsers() {
   return users
 }
 
-// Дані користувача для інтерфейсу (без хешу)
 function publicUser(user) {
   return {
     id: user.id,
@@ -86,7 +73,6 @@ function publicUser(user) {
   }
 }
 
-// Поточний користувач за id із сесії; використовує й mockRequestService для перевірки ролі
 export function getSessionUser() {
   const session = readJson(SESSION_KEY, null)
   if (!session?.userId) return null
@@ -108,10 +94,8 @@ export const localAuthService = {
     if (!result.ok) {
       throw new ServiceError('Перевірте поля форми.', { code: 'VALIDATION', errors: result.errors })
     }
-    // Л 6.1: шукаємо за поштою або за номером телефону (у будь-якому форматі запису)
     const { password } = result.value
     const user = readUsers().find((entry) => matchesLogin(entry, result.value))
-    // Одне повідомлення і для невідомої пошти/телефону, і для хибного пароля
     if (!user || (await hashPassword(password, user.passwordSalt)) !== user.passwordHash) {
       throw new ServiceError(LOGIN_ERROR_MESSAGE, { code: 'AUTH', status: 401 })
     }
@@ -119,7 +103,6 @@ export const localAuthService = {
     return publicUser(user)
   },
 
-  // Реєстрація лише створює акаунт клієнта; увійти потрібно окремо
   async register(input) {
     const result = validateRegistration(input)
     if (!result.ok) {
@@ -130,7 +113,6 @@ export const localAuthService = {
     const salt = toHex(crypto.getRandomValues(new Uint8Array(16)))
     const passwordHash = await hashPassword(password, salt)
 
-    // Перевірка зайнятої пошти й телефону (включно з майстрами) одразу перед записом
     const users = readUsers()
     const errors = {}
     if (users.some((user) => user.email === email)) {
@@ -148,9 +130,6 @@ export const localAuthService = {
     return publicUser(user)
   },
 
-  // Л 6: оновлення особистих даних активного користувача.
-  // id, роль і пароль не змінюються, тому сесія й зв'язок із заявками лишаються дійсними.
-  // Нова пошта стає адресою для входу; вона не може належати іншому акаунту.
   async updateProfile(input) {
     const current = getSessionUser()
     if (!current) {
@@ -180,12 +159,10 @@ export const localAuthService = {
     return publicUser(nextUsers.find((user) => user.id === current.id))
   },
 
-  // Вихід видаляє лише сесію; акаунти й заявки лишаються
   async logout() {
     try {
       localStorage.removeItem(SESSION_KEY)
     } catch {
-      // Сховище недоступне: сесії там і так немає
     }
   },
 }

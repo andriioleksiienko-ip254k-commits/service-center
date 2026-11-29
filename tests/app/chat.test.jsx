@@ -2,12 +2,10 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router'
-import App from './App.jsx'
-import { ServiceError } from './services/ServiceError.js'
-import { deferred } from './test/renderWithProviders.jsx'
+import App from '../../src/App.jsx'
+import { ServiceError } from '../../src/services/ServiceError.js'
+import { deferred } from '../helpers/renderWithProviders.jsx'
 
-// Л 9: чат у межах заявки. Справжні App, провайдери (зокрема ChatProvider),
-// сторінки й компоненти; підмінено лише адаптери API та chatService.
 const { api, auth, chat } = vi.hoisted(() => ({
   api: {
     getAll: vi.fn(),
@@ -35,9 +33,9 @@ const { api, auth, chat } = vi.hoisted(() => ({
     getNotifications: vi.fn(),
   },
 }))
-vi.mock('./services/apiRequestService.js', () => ({ createApiRequestService: () => api }))
-vi.mock('./services/apiAuthService.js', () => ({ apiAuthService: auth }))
-vi.mock('./services/chatService.js', () => ({ chatEnabled: true, chatService: chat }))
+vi.mock('../../src/services/apiRequestService.js', () => ({ createApiRequestService: () => api }))
+vi.mock('../../src/services/apiAuthService.js', () => ({ apiAuthService: auth }))
+vi.mock('../../src/services/chatService.js', () => ({ chatEnabled: true, chatService: chat }))
 
 const technician = { id: 'tech-1', name: 'Олег Майстренко', email: 'master1@fixit.local', phone: '', role: 'technician' }
 const customer = { id: 'usr-1', name: 'Марта', email: 'marta@test.ua', phone: '+380 67 777 11 22', role: 'customer' }
@@ -181,6 +179,55 @@ describe('панель чату', () => {
   })
 })
 
+describe('оновлення чату', () => {
+  test('кнопка «Оновити» підтягує нові повідомлення без закриття панелі', async () => {
+    const user = userEvent.setup()
+    api.getAll.mockResolvedValue([record('req-004', { status: 'needs_clarification' })])
+    chat.getMessages.mockResolvedValue({ requestId: 'req-004', status: 'needs_clarification', messages: [message('m1')], lastReadId: null })
+    renderApp('/requests', technician)
+
+    await user.click(await screen.findByRole('button', { name: /Чат за заявкою req-004/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Чат за заявкою №req-004' })
+    expect(await within(dialog).findByText('Чи погоджуєтеся на заміну батареї?')).toBeInTheDocument()
+    expect(within(dialog).getByText(/Оновлюється автоматично кожні 10 с · оновлено о/)).toBeInTheDocument()
+
+    const pending = deferred()
+    chat.getMessages.mockReturnValueOnce(pending.promise)
+    await user.click(within(dialog).getByRole('button', { name: '⟳ Оновити' }))
+    expect(within(dialog).getByRole('button', { name: 'Оновлення…' })).toBeDisabled()
+    pending.resolve({
+      requestId: 'req-004', status: 'in_progress', lastReadId: null,
+      messages: [message('m1'), message('m2', { authorId: 'usr-1', authorName: 'Марта', authorRole: 'customer', text: 'Так, міняйте.' })],
+    })
+    expect(await within(dialog).findByText('Так, міняйте.')).toBeInTheDocument()
+    expect(within(dialog).getByText('У роботі')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: '⟳ Оновити' })).toBeEnabled()
+  })
+
+  test('автоматичне оновлення кожні 10 секунд, поки панель відкрита', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+      api.getAll.mockResolvedValue([record('req-004')])
+      renderApp('/requests', technician)
+      await user.click(await screen.findByRole('button', { name: /Чат за заявкою req-004/ }))
+      await screen.findByRole('dialog')
+      await waitFor(() => expect(chat.getMessages).toHaveBeenCalledTimes(1))
+      chat.getMessages.mockResolvedValue({ requestId: 'req-004', status: 'new', lastReadId: null, messages: [message('m9', { text: 'Нове з таймера' })] })
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(await screen.findByText('Нове з таймера')).toBeInTheDocument()
+      expect(chat.getMessages).toHaveBeenCalledTimes(2)
+
+      await user.click(screen.getByRole('button', { name: 'Закрити чат' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      await vi.advanceTimersByTimeAsync(30_000)
+      expect(chat.getMessages).toHaveBeenCalledTimes(2)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe('сповіщення', () => {
   test('дзвіночок і кружечок беруть одні дані; пункт відкриває чат; прочитане зникає', async () => {
     const user = userEvent.setup()
@@ -196,7 +243,6 @@ describe('сповіщення', () => {
     const bell = await screen.findByRole('button', { name: 'Сповіщення: непрочитаних повідомлень 1' })
     const row = await screen.findByRole('row', { name: /req-004/ })
     expect(within(row).getByRole('button', { name: /непрочитані повідомлення: 1/ })).toBeInTheDocument()
-    // «Спочатку непрочитані»: req-004 стоїть першим
     const rows = screen.getAllByRole('row').slice(1)
     expect(rows[0]).toHaveTextContent('req-004')
 

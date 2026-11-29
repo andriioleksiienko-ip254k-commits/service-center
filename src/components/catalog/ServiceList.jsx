@@ -1,8 +1,6 @@
 import ServiceCard from './ServiceCard.jsx'
 import EmptyState from '../ui/EmptyState.jsx'
 
-// isSelected(id): чи є послуга в спільному списку заявки
-// emptyAction: необов'язкова дія для порожнього стану (наприклад, «Скинути фільтри»)
 export default function ServiceList({
   items,
   isSelected,

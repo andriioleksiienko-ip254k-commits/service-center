@@ -2,14 +2,14 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import RegisterPage from './RegisterPage.jsx'
-import AuthProvider from '../providers/AuthProvider.jsx'
-import ServiceSelectionProvider from '../providers/ServiceSelectionProvider.jsx'
-import { authService } from '../services/authService.js'
-import { ServiceError } from '../services/ServiceError.js'
-import { services } from '../data/services.js'
+import RegisterPage from '../../src/pages/RegisterPage.jsx'
+import AuthProvider from '../../src/providers/AuthProvider.jsx'
+import ServiceSelectionProvider from '../../src/providers/ServiceSelectionProvider.jsx'
+import { authService } from '../../src/services/authService.js'
+import { ServiceError } from '../../src/services/ServiceError.js'
+import { services } from '../../src/data/services.js'
 
-vi.mock('../services/authService.js', () => ({
+vi.mock('../../src/services/authService.js', () => ({
   authService: {
     getCurrentUser: vi.fn(),
     register: vi.fn(),

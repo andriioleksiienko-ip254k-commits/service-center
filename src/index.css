@@ -1,12 +1,4 @@
-/* =========================================================
-   FixIT Service — єдиний стиль сервісного центру
-   Фон світло-сірий, картки білі, текст темно-синій,
-   синій — основні дії, зелений — доступність і успіх,
-   червоний — помилки й видалення.
-   ========================================================= */
-
 :root {
-  /* Кольори */
   --color-bg: #f1f4f8;
   --color-surface: #ffffff;
   --color-surface-muted: #f7f9fc;
@@ -31,7 +23,6 @@
   --color-header: #0f2142;
   --color-focus: #f5b301;
 
-  /* Відступи */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -40,13 +31,11 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  /* Заокруглення й тіні */
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
   --shadow-card: 0 1px 2px rgb(15 33 66 / 0.06), 0 2px 8px rgb(15 33 66 / 0.05);
 
-  /* Типографіка */
   --font-base: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --text-sm: 0.875rem;
@@ -56,8 +45,6 @@
 
   --content-width: 72rem;
 }
-
-/* ---------- Основа ---------- */
 
 *,
 *::before,
@@ -133,7 +120,6 @@ code {
   font-size: 0.9em;
 }
 
-/* Видимий фокус клавіатури для всіх інтерактивних елементів */
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
@@ -155,8 +141,6 @@ main:focus-visible {
   white-space: nowrap;
   border: 0;
 }
-
-/* ---------- Каркас сторінки ---------- */
 
 .skip-link {
   position: absolute;
@@ -194,8 +178,6 @@ footer {
 section {
   margin-block: 0 var(--space-6);
 }
-
-/* ---------- Шапка ---------- */
 
 .site-header {
   background: var(--color-header);
@@ -267,7 +249,6 @@ section {
   color: #ffffff;
 }
 
-/* Активний розділ: фон + жирний шрифт + підкреслення, не лише колір */
 .site-header .nav-link.active {
   background: rgb(255 255 255 / 0.16);
   color: #ffffff;
@@ -275,7 +256,6 @@ section {
   box-shadow: inset 0 -3px 0 #7fb0ff;
 }
 
-/* Л 7: сервер недоступний */
 .server-banner {
   display: flex;
   flex-wrap: wrap;
@@ -293,8 +273,6 @@ section {
   margin: 0;
   max-width: 60rem;
 }
-
-/* ---------- Кнопки ---------- */
 
 .app-button {
   display: inline-flex;
@@ -354,7 +332,6 @@ section {
   font-size: 1.0625rem;
 }
 
-/* Неактивна кнопка: сіра, без наведення, курсор «заборонено» */
 .app-button:disabled,
 .app-button:disabled:hover {
   background: var(--color-neutral-soft);
@@ -363,15 +340,12 @@ section {
   cursor: not-allowed;
 }
 
-/* Посилання «назад» */
 .back-link {
   display: inline-flex;
   align-items: center;
   min-height: 2.625rem;
   font-weight: 600;
 }
-
-/* ---------- Заголовки сторінок ---------- */
 
 .page-header {
   display: flex;
@@ -397,8 +371,6 @@ section {
   color: var(--color-text-muted);
   font-size: 1.0625rem;
 }
-
-/* ---------- Картки й панелі ---------- */
 
 .card,
 .service-details,
@@ -440,8 +412,6 @@ section {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
-
-/* ---------- Поля форм ---------- */
 
 .form-field {
   display: grid;
@@ -535,8 +505,6 @@ section {
   accent-color: var(--color-primary);
 }
 
-/* ---------- Повідомлення ---------- */
-
 .form-alert,
 .draft-notice,
 .operation-notice.has-notice {
@@ -608,8 +576,6 @@ section {
   content: '✓ ';
 }
 
-/* ---------- Позначка доступності (текст + колір + значок) ---------- */
-
 .status {
   display: inline-flex;
   align-items: center;
@@ -653,8 +619,6 @@ section {
   font-size: 1.25rem;
   font-weight: 800;
 }
-
-/* ---------- Головна ---------- */
 
 .hero {
   padding: var(--space-6);
@@ -705,8 +669,6 @@ section {
   margin: 0;
   color: var(--color-text-muted);
 }
-
-/* ---------- Каталог ---------- */
 
 .service-grid {
   display: grid;
@@ -776,7 +738,6 @@ section {
   padding-top: var(--space-3);
 }
 
-/* Вибрана картка: синя рамка + текстова позначка «Вибрано» */
 .service-card-selected {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 2px var(--color-primary), var(--shadow-card);
@@ -804,8 +765,6 @@ section {
 .catalog-cta p {
   margin: 0;
 }
-
-/* ---------- Деталі послуги / заявки ---------- */
 
 .service-details {
   max-width: 48rem;
@@ -840,7 +799,6 @@ section {
   border-top: 1px solid var(--color-border);
 }
 
-/* Пари «назва поля — значення» */
 .request-details {
   display: grid;
   grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
@@ -899,8 +857,6 @@ section {
   font-size: var(--text-sm);
 }
 
-/* ---------- Розділ заявок ---------- */
-
 .section-nav {
   margin-bottom: var(--space-2);
   border-bottom: 1px solid var(--color-border);
@@ -931,7 +887,6 @@ section {
   flex: 1 1 12rem;
 }
 
-/* position: relative утримує приховані підписи всередині контейнера прокрутки */
 .table-scroll {
   position: relative;
   max-width: 100%;
@@ -964,7 +919,6 @@ section {
   overflow-wrap: break-word;
 }
 
-/* Мінімальні ширини лише там, де потрібен текст; номер і статус — за вмістом */
 .requests-table td {
   min-width: 7rem;
 }
@@ -1030,8 +984,6 @@ section {
   font-size: var(--text-sm);
 }
 
-/* ---------- Форма заявки ---------- */
-
 .selected-service {
   display: flex;
   flex-wrap: wrap;
@@ -1089,7 +1041,6 @@ section {
   margin-top: var(--space-2);
 }
 
-/* Стан очікування під час подання: форма приглушена, курсор очікування */
 form[aria-busy='true'] .form-fieldset {
   opacity: 0.75;
   cursor: progress;
@@ -1139,8 +1090,6 @@ form[aria-busy='true'] .form-fieldset {
   margin-top: var(--space-5);
 }
 
-/* ---------- Теги ---------- */
-
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -1161,8 +1110,6 @@ form[aria-busy='true'] .form-fieldset {
   line-height: 1.5;
 }
 
-/* ---------- Сторінка послуги ---------- */
-
 .service-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1176,7 +1123,6 @@ form[aria-busy='true'] .form-fieldset {
   box-shadow: var(--shadow-card);
 }
 
-/* Фото поруч із короткою інформацією лише на широкому екрані */
 @media (min-width: 52rem) {
   .service-hero.has-image {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -1282,8 +1228,6 @@ form[aria-busy='true'] .form-fieldset {
   font-size: var(--text-sm);
 }
 
-/* ---------- Л 4: шапка з акаунтом ---------- */
-
 .site-header nav {
   flex: 1 1 auto;
 }
@@ -1351,8 +1295,6 @@ form[aria-busy='true'] .form-fieldset {
   color: #ffd2cc;
   font-size: var(--text-sm);
 }
-
-/* ---------- Л 4: фільтр тегів у модальному вікні ---------- */
 
 .tag-filter-row {
   display: flex;
@@ -1426,7 +1368,6 @@ form[aria-busy='true'] .form-fieldset {
   border-color: var(--color-border-strong);
 }
 
-/* Обраний тег: галочка в тексті + помітна синя рамка */
 .tag-toggle-on,
 .tag-toggle-on:hover {
   border-color: var(--color-primary);
@@ -1444,8 +1385,6 @@ form[aria-busy='true'] .form-fieldset {
 .dialog-actions .dialog-clear {
   margin-left: auto;
 }
-
-/* ---------- Л 4: вхід і реєстрація ---------- */
 
 .auth-page {
   display: flex;
@@ -1471,8 +1410,6 @@ form[aria-busy='true'] .form-fieldset {
   margin: var(--space-4) 0 0;
   text-align: center;
 }
-
-/* ---------- Л 4: оформлення заявки ---------- */
 
 .selected-list {
   margin-bottom: var(--space-4);
@@ -1551,8 +1488,6 @@ form[aria-busy='true'] .form-fieldset {
   font-size: 1.25rem;
 }
 
-/* ---------- Л 4: послуги в заявках майстра ---------- */
-
 .cell-services,
 .detail-services {
   display: grid;
@@ -1571,8 +1506,6 @@ form[aria-busy='true'] .form-fieldset {
   color: var(--color-danger);
   font-weight: 600;
 }
-
-/* ---------- Л 5: статуси заявок ---------- */
 
 .status-badge {
   display: inline-block;
@@ -1642,7 +1575,6 @@ form[aria-busy='true'] .form-fieldset {
   margin: 0;
 }
 
-/* Л 9: пояснення для «Потребує уточнення» — на всю ширину форми */
 .status-form .form-field:has(textarea) {
   flex-basis: 100%;
 }
@@ -1650,8 +1582,6 @@ form[aria-busy='true'] .form-fieldset {
 .status-form-error {
   flex-basis: 100%;
 }
-
-/* ---------- Л 5: недоступні послуги ---------- */
 
 .service-card-unavailable {
   border-style: dashed;
@@ -1684,8 +1614,6 @@ form[aria-busy='true'] .form-fieldset {
   content: '⚠ ';
 }
 
-/* ---------- Л 5: головна ---------- */
-
 .home-grid {
   display: grid;
   gap: var(--space-4);
@@ -1694,7 +1622,6 @@ form[aria-busy='true'] .form-fieldset {
   list-style: none;
 }
 
-/* Широкий екран — кілька колонок, телефон — одна (auto-fit + min) */
 .home-grid-3 {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 }
@@ -1792,8 +1719,6 @@ form[aria-busy='true'] .form-fieldset {
   font-weight: 800;
 }
 
-/* ---------- Л 6: профіль клієнта ---------- */
-
 .profile-layout {
   display: grid;
   grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
@@ -1866,7 +1791,6 @@ form[aria-busy='true'] .form-fieldset {
   font-size: 0.875rem;
 }
 
-/* Розкрита картка: позначка повертається донизу */
 .my-request-toggle[aria-expanded='true'] .my-request-chevron {
   transform: rotate(90deg);
 }
@@ -1903,13 +1827,10 @@ form[aria-busy='true'] .form-fieldset {
   margin-top: var(--space-4);
 }
 
-/* ---------- Л 6: шкала прогресу ремонту ---------- */
-
 .repair-progress {
   margin-top: var(--space-4);
 }
 
-/* Широкий екран: горизонтальна шкала з лінією між кружечками */
 .progress-steps {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1994,7 +1915,6 @@ form[aria-busy='true'] .form-fieldset {
   box-shadow: 0 0 0 4px var(--color-success-soft);
 }
 
-/* Відгалуження «Потребує уточнення»: етап «У роботі» жовтий + позначка поруч */
 .progress-step.current.paused .progress-dot {
   border-color: var(--color-warning-border);
   background: #f5c242;
@@ -2036,8 +1956,6 @@ form[aria-busy='true'] .form-fieldset {
   background: var(--color-success-soft);
 }
 
-/* ---------- Л 6: оцінка й відгук ---------- */
-
 .review-block {
   margin-top: var(--space-5);
   padding: var(--space-4);
@@ -2071,7 +1989,6 @@ form[aria-busy='true'] .form-fieldset {
   position: relative;
 }
 
-/* Радіокнопка прихована візуально, але лишається доступною з клавіатури */
 .star-input {
   position: absolute;
   opacity: 0;
@@ -2191,9 +2108,6 @@ form[aria-busy='true'] .form-fieldset {
   min-width: 0;
 }
 
-/* ---------- Л 9: чат у межах заявки ---------- */
-
-/* Червоний кружечок непрочитаних — на кнопці «Чат» і біля заголовка картки */
 .unread-dot {
   display: inline-block;
   width: 0.625rem;
@@ -2225,7 +2139,6 @@ form[aria-busy='true'] .form-fieldset {
   font-size: var(--text-sm);
 }
 
-/* Панель справа на всю висоту; затемнення — ::backdrop */
 .chat-dialog {
   position: fixed;
   inset: 0 0 0 auto;
@@ -2277,6 +2190,46 @@ form[aria-busy='true'] .form-fieldset {
   justify-self: start;
 }
 
+.chat-tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chat-refresh {
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chat-refresh:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.chat-refresh:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.chat-updated {
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
 .chat-close {
   flex: 0 0 auto;
   display: inline-grid;
@@ -2305,7 +2258,6 @@ form[aria-busy='true'] .form-fieldset {
   flex-direction: column;
 }
 
-/* Історія прокручується всередині панелі; relative — для обчислення видимих повідомлень */
 .chat-messages {
   position: relative;
   flex: 1 1 auto;
@@ -2340,7 +2292,6 @@ form[aria-busy='true'] .form-fieldset {
   background: var(--color-surface);
 }
 
-/* Власні повідомлення — праворуч, синім */
 .chat-message.own {
   align-self: flex-end;
   border-color: #9dbbf0;
@@ -2426,7 +2377,6 @@ form[aria-busy='true'] .form-fieldset {
   justify-self: end;
 }
 
-/* Дзвіночок у шапці */
 .bell {
   position: relative;
 }
@@ -2543,7 +2493,6 @@ form[aria-busy='true'] .form-fieldset {
   font-weight: 700;
 }
 
-/* Профіль: заголовок секції з кнопкою «Оновити заявки»; «Чат» біля пояснення статусу */
 .section-header {
   display: flex;
   flex-wrap: wrap;
@@ -2570,8 +2519,6 @@ form[aria-busy='true'] .form-fieldset {
   margin: 0;
 }
 
-/* ---------- Л 10: історія статусів і відповідальний майстер ---------- */
-
 .status-history {
   margin-top: var(--space-4);
 }
@@ -2592,7 +2539,6 @@ form[aria-busy='true'] .form-fieldset {
   font-size: var(--text-sm);
 }
 
-/* Вертикальна лінія з точками: від найдавнішого до найновішого */
 .status-history-list {
   display: grid;
   gap: var(--space-2);
@@ -2688,8 +2634,6 @@ form[aria-busy='true'] .form-fieldset {
   color: var(--color-text-muted);
 }
 
-/* ---------- Службові стани ---------- */
-
 .empty-state,
 .requests-state {
   padding: var(--space-6) var(--space-5);
@@ -2735,8 +2679,6 @@ form[aria-busy='true'] .form-fieldset {
   font: 800 4rem/1 var(--font-base);
   opacity: 0.35;
 }
-
-/* ---------- Адаптивність ---------- */
 
 @media (max-width: 52rem) {
   .request-layout,
@@ -2796,7 +2738,6 @@ form[aria-busy='true'] .form-fieldset {
     padding: var(--space-4);
   }
 
-  /* Телефон: вертикальна шкала прогресу */
   .progress-steps {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
@@ -2826,7 +2767,6 @@ form[aria-busy='true'] .form-fieldset {
     margin-left: calc(2rem + var(--space-1));
   }
 
-  /* Телефон: статус під текстом картки, позначка розгортання лишається зліва */
   .my-request-toggle {
     grid-template-columns: auto minmax(0, 1fr);
     padding: var(--space-3) var(--space-4);

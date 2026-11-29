@@ -8,9 +8,6 @@ import useServiceSelection from '../hooks/useServiceSelection.js'
 import { validateLogin } from '../domain/authValidation.js'
 import { pathAfterLogin } from '../domain/authRedirect.js'
 
-// /login — одна форма для клієнтів і майстрів. Роль визначає сервіс автентифікації.
-// Л 6.1: одне поле «Електронна пошта або телефон».
-// Після успіху user з'являється в AuthProvider, і сторінка сама переходить далі.
 export default function LoginPage() {
   const { user, login, sessionExpired } = useAuth()
   const { selectedCount } = useServiceSelection()
@@ -41,7 +38,6 @@ export default function LoginPage() {
 
     setIsSubmitting(true)
     try {
-      // Сервіс сам розбирає «пошта або телефон», тому передаємо введені значення
       await login({ login: values.login, password: values.password })
     } catch (error) {
       setErrors(error.errors ?? {})

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { CHAT_MESSAGE_MAX, chatSummary, excerpt, isLaterMessage, unreadMessages, validateMessage, validateStatusMessage } from './chat.js'
+import { CHAT_MESSAGE_MAX, chatSummary, excerpt, isLaterMessage, unreadMessages, validateMessage, validateStatusMessage } from '../../src/domain/chat.js'
 
 const customer = { id: 'usr-1', role: 'customer' }
 const tech1 = { id: 'tech-1', role: 'technician' }

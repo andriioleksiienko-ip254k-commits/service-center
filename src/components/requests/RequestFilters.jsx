@@ -1,8 +1,6 @@
 import AppButton from '../ui/AppButton.jsx'
 import FormField from '../ui/FormField.jsx'
 
-// Керовані поля списку заявок; значення й callbacks надає useRequestFilters.
-// items: послуги каталогу для фільтра.
 export default function RequestFilters({
   items,
   query,
@@ -51,7 +49,6 @@ export default function RequestFilters({
         </select>
       </FormField>
 
-      {/* Л 10: відповідальний майстер; варіанти з імен — з акаунтів майстрів */}
       <FormField id="requests-technician" label="Майстер">
         <select
           id="requests-technician"

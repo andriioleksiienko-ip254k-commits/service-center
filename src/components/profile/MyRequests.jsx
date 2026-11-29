@@ -7,24 +7,17 @@ import { requestService } from '../../services/requestService.js'
 import useChat from '../../hooks/useChat.js'
 import { errorMessage } from '../../services/ServiceError.js'
 
-// Л 6: «Мої заявки» — лише заявки активного клієнта (requestService.getMine),
-// від найновішої до найстарішої. Після завантаження розкрита перша заявка;
-// одночасно розкрита одна, повторне натискання згортає.
-// Л 9: «Оновити заявки» повторно читає лише заявки поточного клієнта без перезавантаження:
-// список під час запиту не зникає (розкрита картка й прокрутка лишаються), форма профілю
-// не зачіпається; у разі помилки лишається попередній список і повідомлення.
 export default function MyRequests({ items }) {
   const [state, setState] = useState({ status: 'loading', requests: [], error: '' })
   const [openId, setOpenId] = useState(null)
   const [refresh, setRefresh] = useState({ busy: false, error: '' })
   const { refreshNotifications } = useChat()
 
-  // Початковий стан уже 'loading'; повторна спроба вмикає його в обробнику кнопки
   const load = useCallback((signal) => {
     requestService.getMine({ signal })
       .then((requests) => {
         setState({ status: 'ready', requests, error: '' })
-        setOpenId(requests[0]?.id ?? null) // найновіша заявка відкрита одразу
+        setOpenId(requests[0]?.id ?? null)
       })
       .catch((cause) => {
         if (cause?.name === 'AbortError') return
@@ -48,10 +41,9 @@ export default function MyRequests({ items }) {
     try {
       const requests = await requestService.getMine()
       setState({ status: 'ready', requests, error: '' })
-      // Та сама заявка лишається розкритою, якщо вона досі є у списку
       setOpenId((current) => (requests.some((request) => request.id === current) ? current : null))
       setRefresh({ busy: false, error: '' })
-      refreshNotifications() // кружечки й дзвіночок — теж свіжі
+      refreshNotifications()
     } catch {
       setRefresh({ busy: false, error: 'Не вдалося оновити заявки. Спробуйте ще раз' })
     }
@@ -61,7 +53,6 @@ export default function MyRequests({ items }) {
     setOpenId((current) => (current === id ? null : id))
   }
 
-  // Заявка з новим відгуком замінює стару в списку
   function handleReviewSaved(record) {
     setState((previous) => ({
       ...previous,

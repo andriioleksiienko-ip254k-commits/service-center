@@ -12,13 +12,6 @@ const emptyDraft = {
 }
 const FIELD_ORDER = ['deviceType', 'brand', 'model', 'problem', 'maxCost']
 
-// Спільний редактор для оформлення (/repair-request) і редагування майстром.
-// selectedServices: перевірені маршрутною сторінкою послуги заявки (Л 4: кілька);
-// initialDraft: початкові поля; onSave(value): операція власника, повертає { ok, ... };
-// onCancel: дія виходу; onDraftChange (необов'язково): зберегти введене поза сторінкою.
-// children: блок над формою (наприклад, список послуг із кнопками видалення);
-// без нього показується короткий перелік послуг.
-// Власник чернетки й ознак перевірки: ця сторінка.
 export default function RequestPage({
   title,
   selectedServices,
@@ -30,7 +23,6 @@ export default function RequestPage({
   cancelLabel = 'Вийти без збереження',
   children,
 }) {
-  // Чернетка зберігає числове поле рядком, щоб його можна було тимчасово очистити
   const initialValues = {
     deviceType: initialDraft.deviceType ?? '',
     brand: initialDraft.brand ?? '',
@@ -42,13 +34,10 @@ export default function RequestPage({
   const [touched, setTouched] = useState({})
   const [attempted, setAttempted] = useState(false)
   const [operationError, setOperationError] = useState('')
-  // Л 3.2: очікування асинхронного onSave; ref блокує повторне подання одразу
   const [isSubmitting, setIsSubmitting] = useState(false)
   const submitting = useRef(false)
   const alive = useAliveRef()
 
-  // Перевірка завжди обчислюється з актуальних значень (не зберігається копією),
-  // а показуються лише помилки полів, з яких вийшли, або всі після спроби подання.
   const serviceIds = selectedServices.map((service) => service.id)
   const serviceNames = selectedServices.map((service) => service.name).join(', ')
   const minTotal = estimateTotal(serviceIds, selectedServices)
@@ -77,7 +66,6 @@ export default function RequestPage({
     setAttempted(true)
     setOperationError('')
 
-    // Некоректна форма не очищується й не перенаправляє: фокус на перше поле з помилкою
     if (!validation.ok) {
       const firstField = FIELD_ORDER.find((field) => validation.errors[field])
       if (firstField) event.currentTarget.elements.namedItem(firstField)?.focus()
@@ -89,15 +77,11 @@ export default function RequestPage({
       return
     }
 
-    // Відмова операції показується в формі, введення залишається;
-    // успіх обробляє маршрутна сторінка (перехід до деталей)
     submitting.current = true
     setIsSubmitting(true)
     try {
       const result = await onSave(validation.value)
       if (!result.ok && alive.current) {
-        // Помилки полів від сервера показуємо загальним повідомленням;
-        // введення й вибір послуг лишаються
         setOperationError(
           result.errors
             ? Object.values(result.errors).join(' ')
@@ -139,7 +123,6 @@ export default function RequestPage({
             </p>
           </div>
         )}
-        {/* Широкий екран: підсумок збоку; вузький: під полями (медіазапит у index.css) */}
         <div className="request-layout">
           <RequestForm
             idPrefix="request-draft"

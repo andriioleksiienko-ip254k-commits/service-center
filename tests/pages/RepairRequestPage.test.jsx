@@ -1,13 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import RepairRequestPage from './RepairRequestPage.jsx'
-import { requestService } from '../services/requestService.js'
-import { ServiceError, SERVER_UNAVAILABLE_MESSAGE } from '../services/ServiceError.js'
-import { deferred, readSelection, renderWithSelection, seedSelection } from '../test/renderWithProviders.jsx'
+import RepairRequestPage from '../../src/pages/RepairRequestPage.jsx'
+import { requestService } from '../../src/services/requestService.js'
+import { ServiceError, SERVER_UNAVAILABLE_MESSAGE } from '../../src/services/ServiceError.js'
+import { deferred, readSelection, renderWithSelection, seedSelection } from '../helpers/renderWithProviders.jsx'
 
-// Справжня сторінка й провайдер; підмінено лише сервіс заявок (без мережі)
-vi.mock('../services/requestService.js', () => ({
+vi.mock('../../src/services/requestService.js', () => ({
   dataSource: 'api',
   requestService: { create: vi.fn() },
 }))
@@ -29,7 +28,7 @@ async function fillValid(user) {
 
 beforeEach(() => {
   requestService.create.mockReset()
-  seedSelection(['srv-001', 'srv-005']) // Чищення 500 + Батарея 700 = 1200
+  seedSelection(['srv-001', 'srv-005'])
 })
 
 describe('форма оформлення заявки', () => {
@@ -37,7 +36,7 @@ describe('форма оформлення заявки', () => {
     const user = userEvent.setup()
     renderWithSelection(<RepairRequestPage />)
     const summary = screen.getByRole('complementary', { name: 'Поточна чернетка' })
-    expect(within(summary).getByText('від 1200 грн')).toBeInTheDocument() // орієнтовна сума
+    expect(within(summary).getByText('від 1200 грн')).toBeInTheDocument()
 
     await user.type(fields().brand, 'Lenovo')
     expect(fields().brand).toHaveValue('Lenovo')
@@ -48,7 +47,7 @@ describe('форма оформлення заявки', () => {
   test('некоректна форма: помилки біля полів, фокус на першому полі, сервіс не викликається', async () => {
     const user = userEvent.setup()
     renderWithSelection(<RepairRequestPage />)
-    await user.type(fields().cost, '1000') // менше за суму 1200
+    await user.type(fields().cost, '1000')
     await user.click(screen.getByRole('button', { name: 'Надіслати заявку' }))
 
     expect(screen.getByText(/Укажіть тип пристрою/)).toBeInTheDocument()
@@ -76,7 +75,7 @@ describe('форма оформлення заявки', () => {
     pending.resolve({ id: 'req-042', serviceIds: ['srv-001', 'srv-005'] })
     expect(await screen.findByRole('heading', { name: 'Заявку прийнято' })).toBeInTheDocument()
     expect(screen.getByText('req-042')).toBeInTheDocument()
-    expect(readSelection()).toMatchObject({ selectedIds: [], draft: { brand: '' } }) // чернетку очищено
+    expect(readSelection()).toMatchObject({ selectedIds: [], draft: { brand: '' } })
   })
 
   test('відмова сервера: зрозуміле повідомлення, поля й вибір послуг не втрачаються', async () => {
@@ -89,11 +88,10 @@ describe('форма оформлення заявки', () => {
     expect(await screen.findByText(SERVER_UNAVAILABLE_MESSAGE)).toBeInTheDocument()
     expect(screen.queryByText('Заявку прийнято')).not.toBeInTheDocument()
     expect(fields().brand).toHaveValue('Lenovo')
-    expect(fields().brand).toBeEnabled() // можна виправити й надіслати ще раз
+    expect(fields().brand).toBeEnabled()
     expect(screen.getAllByRole('button', { name: /Прибрати/ })).toHaveLength(2)
     expect(readSelection()).toMatchObject({ selectedIds: ['srv-001', 'srv-005'], draft: { brand: 'Lenovo' } })
 
-    // Повторна спроба після відновлення сервера
     requestService.create.mockResolvedValue({ id: 'req-043', serviceIds: ['srv-001', 'srv-005'] })
     await user.click(screen.getByRole('button', { name: 'Надіслати заявку' }))
     await waitFor(() => expect(screen.getByText('req-043')).toBeInTheDocument())

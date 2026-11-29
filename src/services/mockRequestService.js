@@ -9,21 +9,11 @@ import { DEFAULT_STATUS, isRequestStatus } from '../data/requestStatuses.js'
 import { initialHistory, technicianIdOf, withStatusChange } from '../domain/statusHistory.js'
 import { services } from '../data/services.js'
 
-// Л 3.2: mock-адаптер контракту заявок. Джерело: localStorage цього браузера
-// (окремий ключ). Початкові записи Л 3.1 використовуються лише коли ключ відсутній;
-// збережений порожній список лишається порожнім.
-// Л 4.1: стандартний режим. Ролі перевіряються так само, як на сервері:
-// читати, змінювати й видаляти — майстер, створювати — клієнт (сесія з localAuthService).
-// Старі записи з одним serviceId читаються як заявки з масивом serviceIds.
-// Л 6: заявка прив'язана до клієнта (customerId) і має дату створення;
-// клієнт читає лише власні заявки (getMine) і може залишити один відгук після оплати.
 export const MOCK_STORAGE_KEY = 'fixit-service.requests.v1'
 export const MOCK_DELAY_MS = 600
 
 const failures = new Set()
 
-// Одноразова навчальна відмова: наступний виклик операції завершиться
-// ServiceError MOCK_FAILURE до читання або зміни сховища.
 export function failNextMockRequest(operation) {
   failures.add(operation)
 }
@@ -64,8 +54,6 @@ function numberOf(id) {
   return match ? Number(match[1]) : 0
 }
 
-// Сховище: { nextNumber, records }. Лічильник зберігається, тому номер
-// видаленої заявки повторно не видається навіть після перезавантаження.
 function read() {
   let stored
   try {
@@ -99,7 +87,6 @@ function write(state) {
   }
 }
 
-// Та сама відповідь, що й у сервера: 401 — не увійшли, 403 — інша роль
 function requireRole(role) {
   const user = getSessionUser()
   if (!user) {
@@ -111,9 +98,6 @@ function requireRole(role) {
   return user
 }
 
-// Л 6: ім'я й пошта клієнта — з актуального акаунта (клієнт міг змінити їх у профілі);
-// для старих записів без власника лишаються збережені значення
-// Л 10: ім'я відповідального майстра — з його акаунта
 function withCustomer(record, users) {
   const user = users.find((entry) => entry.id === record.customerId)
   const technician = users.find((entry) => entry.id === technicianIdOf(record) && entry.role === 'technician')
@@ -129,8 +113,6 @@ function findRecord(records, id) {
   return record
 }
 
-// Між read() і write() немає await: операція не працює зі старим знімком
-// після штучної затримки.
 export const mockRequestService = {
   async getAll({ signal } = {}) {
     await before('getAll', signal)
@@ -149,7 +131,6 @@ export const mockRequestService = {
     const value = toRequestInput(input)
     await before('create')
     const customer = requireRole('customer')
-    // Л 5: нове замовлення лише на доступні послуги (стара заявка може містити й недоступні)
     const unavailable = unavailableServices(value.serviceIds, services)
     if (unavailable.length > 0) {
       const names = quotedNames(unavailable)
@@ -159,17 +140,16 @@ export const mockRequestService = {
       })
     }
     const { nextNumber, records } = read()
-    // Ім'я й пошту клієнта зберігаємо в заявці, щоб майстер знав, з ким зв'язатися
     const createdAt = new Date().toISOString()
     const record = {
       id: `req-${String(nextNumber).padStart(3, '0')}`,
       ...value,
-      customerId: customer.id, // власник заявки
+      customerId: customer.id,
       customerName: customer.name,
       customerEmail: customer.email,
-      status: DEFAULT_STATUS, // кожна нова заявка — «Нова»
+      status: DEFAULT_STATUS,
       createdAt,
-      statusHistory: initialHistory(createdAt), // Л 10
+      statusHistory: initialHistory(createdAt),
       technicianId: '',
     }
     write({ nextNumber: nextNumber + 1, records: [...records, record] })
@@ -182,7 +162,6 @@ export const mockRequestService = {
     requireRole('technician')
     const { nextNumber, records } = read()
     const previous = findRecord(records, id)
-    // Дані клієнта, статус, дата й відгук не змінюються під час звичайного редагування
     const record = { ...previous, ...value, id }
     write({
       nextNumber,
@@ -191,7 +170,6 @@ export const mockRequestService = {
     return withCustomer({ ...record }, readUsers())
   },
 
-  // Л 5: змінюється лише статус; послуги, пристрій, опис і бюджет лишаються
   async updateStatus(id, status) {
     if (!isRequestStatus(status)) {
       throw new ServiceError('Невідомий статус заявки.', {
@@ -203,7 +181,6 @@ export const mockRequestService = {
     requireRole('technician')
     const { nextNumber, records } = read()
     const previous = findRecord(records, id)
-    // Л 10: запис в історії — лише коли статус справді змінився
     const record = { ...previous, status, statusHistory: withStatusChange(previous, status, new Date().toISOString()) }
     write({
       nextNumber,
@@ -212,7 +189,6 @@ export const mockRequestService = {
     return withCustomer({ ...record }, readUsers())
   },
 
-  // Л 6: заявки активного клієнта (customerId збігається з id у сесії), новіші першими
   async getMine({ signal } = {}) {
     await before('getMine', signal)
     const customer = requireRole('customer')
@@ -223,7 +199,6 @@ export const mockRequestService = {
       .map((record) => withCustomer(record, users))
   },
 
-  // Л 10: «Взяти в роботу» — майстер із сесії; уже взяту іншим заявку не перепризначаємо
   async assign(id) {
     await before('assign')
     const technician = requireRole('technician')
@@ -252,7 +227,6 @@ export const mockRequestService = {
       .map((user) => ({ id: user.id, name: user.name }))
   },
 
-  // Л 6: один відгук на заявку — лише власник, лише після оплати
   async addReview(id, input) {
     const result = validateReview(input)
     if (!result.ok) {

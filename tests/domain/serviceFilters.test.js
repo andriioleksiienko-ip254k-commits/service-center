@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { availableFirst, collectTags, filterServices, normalizeSearch, unavailableServices } from './serviceFilters.js'
-import { services } from '../data/services.js'
+import { availableFirst, collectTags, filterServices, normalizeSearch, unavailableServices } from '../../src/domain/serviceFilters.js'
+import { services } from '../../src/data/services.js'
 
 const items = [
   { id: '1', name: 'Заміна матриці ноутбука', tags: ['Ноутбуки', 'Екрани'], available: false },

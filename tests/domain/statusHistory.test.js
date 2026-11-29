@@ -5,7 +5,7 @@ import {
   readTechnicianFilter,
   statusHistoryOf,
   withStatusChange,
-} from './statusHistory.js'
+} from '../../src/domain/statusHistory.js'
 
 describe('історія статусів', () => {
   test('стара заявка: лише відомі дати', () => {

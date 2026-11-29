@@ -2,16 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import useChat from '../../hooks/useChat.js'
 import { formatDateTime } from '../../domain/formatDate.js'
 
-// Л 9: дзвіночок у шапці (клієнт і майстер). Лічильник і список — ті самі дані,
-// що й червоні кружечки на кнопках «Чат». Пункт списку відкриває чат заявки
-// поверх поточної сторінки; після закриття фокус повертається на дзвіночок.
 export default function NotificationBell() {
   const { enabled, notifications, openChat } = useChat()
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
   const buttonRef = useRef(null)
 
-  // Клік поза списком або Escape закриває його
   useEffect(() => {
     if (!open) return undefined
     function onPointer(event) {

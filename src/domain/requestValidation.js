@@ -1,12 +1,3 @@
-// Л 3.1: єдині правила заявки на ремонт для редактора й операцій колекції.
-// Л 4: ті самі правила використовує сервер (server/routes/requests.js).
-// input: поля заявки (рядки з форми або значення збереженого запису);
-//        serviceIds — масив ідентифікаторів послуг; старий запис із одним
-//        serviceId читається як заявка з однією послугою.
-// items: довідник послуг (потрібен для перевірки ідентифікаторів і суми цін).
-// Функція чиста: не змінює входи й не створює ідентифікаторів.
-// Довжина рахується як .length рядка JavaScript після trim().
-
 export const REQUEST_LIMITS = {
   deviceType: { min: 2, max: 50 },
   brand: { min: 2, max: 50 },
@@ -19,14 +10,12 @@ function text(value) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-// Масив ідентифікаторів послуг; старе поле serviceId перетворюємо на масив з одного елемента
 export function serviceIdsOf(input) {
   if (Array.isArray(input?.serviceIds)) return input.serviceIds
   if (typeof input?.serviceId === 'string') return [input.serviceId]
   return []
 }
 
-// Орієнтовна сума «від»: сума стартових цін знайдених послуг
 export function estimateTotal(serviceIds, items) {
   return serviceIds.reduce((sum, id) => {
     const item = items.find((entry) => entry.id === id)
@@ -47,13 +36,10 @@ export function validateRequest(input, items) {
   const brand = text(input.brand)
   const model = text(input.model)
   const problem = text(input.problem)
-  // Л 8 (дефект C): лише цифри. Number() приймав '1e3', '0x3e8', '1000.0', '+1000'.
-  // Число з JSON (наприклад, під час редагування майстром) перетворюємо на рядок.
   const costText = String(input.maxCost ?? '').trim()
   const maxCost = /^\d+$/.test(costText) ? Number(costText) : Number.NaN
   const { deviceType: dt, brand: br, model: md, problem: pr, maxCost: mc } = REQUEST_LIMITS
 
-  // Хоча б одна послуга, усі ідентифікатори дійсні, без повторів
   const allStrings = serviceIds.every((id) => typeof id === 'string')
   const allKnown = allStrings && serviceIds.every((id) => items.some((item) => item.id === id))
   const unique = new Set(serviceIds).size === serviceIds.length
@@ -80,7 +66,6 @@ export function validateRequest(input, items) {
   )
   if (brandError) errors.brand = brandError
 
-  // Модель необов'язкова: клієнт може її не знати
   if (model.length > md.max) {
     errors.model = `Модель має містити не більше ${md.max} символів.`
   }
@@ -92,14 +77,11 @@ export function validateRequest(input, items) {
   )
   if (problemError) errors.problem = problemError
 
-  // Порожнє поле перевіряємо до Number(): Number('') дає 0
   if (costText === '') {
     errors.maxCost = 'Укажіть погоджену максимальну вартість.'
   } else if (!Number.isInteger(maxCost) || maxCost < 1 || maxCost > mc.max) {
     errors.maxCost = `Вартість має бути цілим числом гривень від 1 до ${mc.max}.`
   } else if (minTotal > 0 && maxCost < minTotal) {
-    // Зв'язок полів: межа вартості не може бути нижчою за суму стартових цін.
-    // Перевіряється лише для коректного числа, щоб не дублювати попередню помилку.
     errors.maxCost = `Вибрані послуги коштують від ${minTotal} грн: укажіть не менше ${minTotal}.`
   }
 
@@ -107,7 +89,6 @@ export function validateRequest(input, items) {
     return { ok: false, errors }
   }
 
-  // Нормалізоване значення: лише дозволені предметні поля, без id
   return {
     ok: true,
     errors: {},

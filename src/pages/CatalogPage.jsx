@@ -7,9 +7,6 @@ import ServiceFilters from '../components/catalog/ServiceFilters.jsx'
 import ServiceList from '../components/catalog/ServiceList.jsx'
 import useServiceFilters from '../hooks/useServiceFilters.js'
 
-// Сторінка каталогу: фільтри, список, вибір послуг для заявки.
-// items: повний масив послуг; isSelected, selectedItems, onAdd, onRemove:
-// спільний список вибраних послуг від контейнера; canSelect: чи показувати вибір.
 export default function CatalogPage({
   items,
   isSelected,

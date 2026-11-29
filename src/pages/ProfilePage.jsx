@@ -4,8 +4,6 @@ import ProfileForm from '../components/profile/ProfileForm.jsx'
 import MyRequests from '../components/profile/MyRequests.jsx'
 import useAuth from '../hooks/useAuth.js'
 
-// Л 6: /profile — профіль клієнта (доступ: App.jsx, RequireRole).
-// Два блоки: «Особисті дані» та «Мої заявки».
 export default function ProfilePage({ items }) {
   const { user } = useAuth()
 
@@ -16,11 +14,9 @@ export default function ProfilePage({ items }) {
       <div className="profile-layout">
         <Section id="profile-data" title="Особисті дані">
           <div className="card profile-card">
-            {/* key: після зміни акаунта форма заповнюється заново */}
             <ProfileForm key={user.id} />
           </div>
         </Section>
-        {/* Заголовок «Мої заявки» з кнопкою «Оновити заявки» рендерить MyRequests */}
         <section id="profile-requests" aria-labelledby="profile-requests-title">
           <MyRequests items={items} />
         </section>

@@ -5,17 +5,12 @@ import useAuth from '../hooks/useAuth.js'
 import { services } from '../data/services.js'
 import { availableFirst } from '../domain/serviceFilters.js'
 
-// Л 5: головна пояснює, що можна відремонтувати, як оформити заявку і що робити далі.
-// Увесь зміст береться з каталогу (services.js), тому ціни й описи збігаються з ним.
-
-// Категорії техніки: тег каталогу + підпис картки
 const deviceCategories = [
   { tag: 'Ноутбуки', icon: '💻', text: 'Чищення, заміна батареї, клавіатури чи матриці.' },
   { tag: 'Комп’ютери', icon: '🖥️', text: 'Системні блоки: апгрейд, живлення, програми.' },
   { tag: 'Телефони', icon: '📱', text: 'Екран і роз’єм заряджання.' },
 ]
 
-// Популярні послуги за id; показуються лише доступні (до 4)
 const popularIds = ['srv-001', 'srv-009', 'srv-007', 'srv-011']
 
 const steps = [
@@ -33,7 +28,6 @@ const steps = [
   },
 ]
 
-// Приклади робіт для категорії: спершу доступні послуги з цим тегом, до трьох
 function examplesFor(tag) {
   return availableFirst(services.filter((item) => item.tags.includes(tag))).slice(0, 3)
 }
@@ -52,7 +46,6 @@ export default function HomePage() {
 
   return (
     <>
-      {/* 1. Перший екран */}
       <div className="hero">
         <p className="hero-eyebrow">Сервісний центр FixIT Service</p>
         <PageHeading title="Ремонт комп’ютерів, ноутбуків і телефонів" />
@@ -76,7 +69,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 2. З якою технікою працюємо */}
       <Section id="devices" title="З якою технікою працюємо">
         <ul className="home-grid home-grid-3">
           {deviceCategories.map((category) => (
@@ -102,7 +94,6 @@ export default function HomePage() {
         </ul>
       </Section>
 
-      {/* 3. Популярні послуги */}
       <Section id="popular" title="Популярні послуги">
         <ul className="home-grid home-grid-4">
           {popular.map((item) => (
@@ -121,7 +112,6 @@ export default function HomePage() {
         </ul>
       </Section>
 
-      {/* 4. Як подати заявку (ціль посилання з першого екрана) */}
       <section id="how-to" className="how-to card" aria-labelledby="how-to-title">
         <h2 id="how-to-title">Як подати заявку</h2>
         <ol className="steps">

@@ -1,22 +1,6 @@
 import { SERVER_UNAVAILABLE_MESSAGE, ServiceError, isAbortError } from './ServiceError.js'
 import { toRequest, toRequestInput, toRequestList, toTechnicianList } from './requestContract.js'
 
-// Л 3.2: адаптер того самого контракту для сумісного REST API через fetch.
-// Л 4: сервер Express (server/), сесія в HttpOnly cookie надсилається автоматично
-// (credentials: 'same-origin'); 401 — потрібен вхід, 403 — роль не підходить.
-// Очікувані запити відносно базової адреси:
-//   GET    /requests       -> 200, масив заявок
-//   GET    /requests/:id   -> 200, заявка | 404
-//   POST   /requests       -> 201, повний створений запис
-//   PUT    /requests/:id   -> 200, повний оновлений запис | 404
-//   PATCH  /requests/:id/status { status } -> 200, запис із новим статусом (Л 5)
-//   GET    /requests/mine  -> 200, заявки активного клієнта (Л 6)
-//   POST   /requests/:id/review { rating, comment } -> 200, заявка з відгуком (Л 6)
-//   DELETE /requests/:id   -> 204 без тіла | 404
-//   POST   /requests/:id/assign -> 200 заявка з майстром | 409 { message, request } (Л 10)
-//   GET    /technicians    -> 200 [{ id, name }] (Л 10)
-// Інший формат фактичного API адаптують тут, а не в компонентах.
-// Автоматичного повернення до mock при помилці немає.
 export function createApiRequestService(baseUrl) {
   if (!baseUrl?.trim()) {
     throw new ServiceError('Не налаштовано адресу API.', { code: 'CONFIG' })
@@ -41,9 +25,7 @@ export function createApiRequestService(baseUrl) {
       throw new ServiceError(SERVER_UNAVAILABLE_MESSAGE, { code: 'NETWORK' })
     }
 
-    // 404/500 не відхиляють Promise fetch: перевіряємо response.ok
     if (!response.ok) {
-      // Сервер може пояснити помилку: { message, errors } (errors — за назвами полів)
       let details = null
       try {
         details = await response.json()
@@ -59,7 +41,6 @@ export function createApiRequestService(baseUrl) {
         422: 'Сервіс не прийняв значення полів.',
         429: 'Забагато запитів. Повторіть дію пізніше.',
       }
-      // 5xx без пояснення від Express — сервер вимкнений (відповідь проксі Vite)
       const fallback = response.status >= 500
         ? SERVER_UNAVAILABLE_MESSAGE
         : messages[response.status] || 'Сервіс тимчасово не може виконати дію.'
@@ -133,7 +114,6 @@ export function createApiRequestService(baseUrl) {
       }))
     },
 
-    // Л 9: статус і пояснення (для «Потребує уточнення») — один запит
     async updateStatus(id, status, message = '') {
       const record = toRequest(await request(`${recordPath(id)}/status`, {
         method: 'PATCH',
@@ -151,12 +131,10 @@ export function createApiRequestService(baseUrl) {
       await request(recordPath(id), { method: 'DELETE' })
     },
 
-    // Л 10: майстра визначає сесія на сервері, тіло запиту порожнє
     async assign(id) {
       try {
         return toRequest(await request(`${recordPath(id)}/assign`, { method: 'POST' }))
       } catch (error) {
-        // 409: разом із повідомленням — актуальний запис (хто вже взяв заявку)
         if (error?.code === 'CONFLICT' && error.record) {
           try {
             error.record = toRequest(error.record)

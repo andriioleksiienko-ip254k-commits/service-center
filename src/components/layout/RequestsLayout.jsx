@@ -4,10 +4,6 @@ import RequestsGate from '../requests/RequestsGate.jsx'
 import RequestsProvider from '../../providers/RequestsProvider.jsx'
 import useRequests from '../../hooks/useRequests.js'
 
-// Вкладена оболонка розділу /requests — робоче місце майстра.
-// Л 4: доступ перевіряє RequireRole (App.jsx), а дані — сервер.
-// Колекцію заявок завантажує лише цей розділ (RequestsProvider тут, а не в AppLayout).
-// Нові заявки клієнти оформлюють на /repair-request, тому вкладки «Нова заявка» немає.
 export default function RequestsLayout() {
   return (
     <RequestsProvider>
@@ -39,9 +35,7 @@ function RequestsSection() {
           ? 'Локальний демонстраційний режим: заявки зберігаються в цьому браузері.'
           : 'Спільні заявки зберігаються на сервері FixIT Service (server/data/requests.json).'}
       </p>
-      {/* Повідомлення в спільній оболонці розділу переживає перехід між його сторінками */}
       <RequestNotice />
-      {/* Сторінки розділу бачать лише успішно завантажений знімок */}
       <RequestsGate>
         <Outlet />
       </RequestsGate>

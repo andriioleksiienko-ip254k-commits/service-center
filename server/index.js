@@ -14,13 +14,7 @@ import { requestsRouter } from './routes/requests.js'
 import { notificationsRouter } from './routes/notifications.js'
 import { techniciansRouter } from './routes/technicians.js'
 
-// Л 7: сервер FixIT Service — спільні акаунти, профілі й заявки для всіх браузерів.
-// Під час розробки Vite (порт 5173) пересилає запити /api сюди (vite.config.js),
-// тому React використовує відносні адреси, а cookie сесії лишається first-party.
-
-// Акаунти майстрів створюються або оновлюються з локальної конфігурації (server/.env)
 async function syncTechnicians() {
-  // Хеші рахуємо заздалегідь, щоб саме оновлення файлу було синхронним
   const prepared = []
   for (const account of technicianAccounts) {
     const email = account.email.trim().toLowerCase()
@@ -50,7 +44,6 @@ async function syncTechnicians() {
       }
     }
   })
-  // Видно, які саме акаунти створено: зручно перевірити пошту для входу
   console.log(`[server] Акаунтів майстрів із конфігурації: ${prepared.length}`
     + (prepared.length ? ` (${prepared.map((account) => account.email).join(', ')})` : ''))
   if (prepared.length === 0) {
@@ -61,19 +54,16 @@ async function syncTechnicians() {
 const app = express()
 app.use(express.json({ limit: '50kb' }))
 
-// Серверна сесія: у cookie лише випадковий ідентифікатор, дані — на сервері.
-// MemoryStore достатньо для навчального запуску: після перезапуску сервера
-// потрібно увійти знову (акаунти й заявки при цьому зберігаються у файлах).
 app.use(session({
   name: 'fixit.sid',
   secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
   cookie: {
-    httpOnly: true, // JavaScript сторінки не бачить cookie
+    httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.COOKIE_SECURE === 'true', // true лише для HTTPS
-    maxAge: 1000 * 60 * 60 * 8, // 8 годин
+    secure: process.env.COOKIE_SECURE === 'true',
+    maxAge: 1000 * 60 * 60 * 8,
   },
 }))
 
@@ -86,7 +76,6 @@ app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Невідомий маршрут API.' })
 })
 
-// Після npm run build сервер може віддавати й сам фронтенд з dist/
 const distDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist')
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir))
@@ -99,7 +88,6 @@ if (fs.existsSync(distDir)) {
   })
 }
 
-// Обробник помилок: очікувані (HttpError) і неочікувані; деталі — лише в консолі сервера
 app.use((error, req, res, _next) => {
   if (error instanceof HttpError) {
     res.status(error.status).json(error.body)
@@ -119,7 +107,6 @@ app.use((error, req, res, _next) => {
 
 initStore()
 await syncTechnicians()
-// Л 10: після синхронізації майстрів — їхні фактичні id для призначення наявних заявок
 migrateRequests()
 app.listen(PORT, () => {
   console.log(`[server] FixIT Service API: http://localhost:${PORT}/api`)

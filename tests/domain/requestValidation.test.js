@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { REQUEST_LIMITS, estimateTotal, serviceIdsOf, validateRequest } from './requestValidation.js'
+import { REQUEST_LIMITS, estimateTotal, serviceIdsOf, validateRequest } from '../../src/domain/requestValidation.js'
 
-// Невеликий довідник: правила залежать лише від id і стартових цін
 const catalog = [
   { id: 'a', name: 'Чищення', price: 500, available: true },
   { id: 'b', name: 'Батарея', price: 700, available: true },
@@ -85,8 +84,6 @@ describe('предметна залежність: бюджет і послуг�
   })
 })
 
-// Дефект C (знайдено в Л 8): Number() приймав експоненту, шістнадцятковий запис і дроби з нулем,
-// тож «1e3» або «0x3e8» проходили як «ціле число гривень» і в браузері, і на сервері.
 describe('дефект C: максимальна вартість — лише цифри', () => {
   test.each(['1e3', '0x3e8', '1000.0', '+1000', '1 000', '-1000'])('«%s» відхиляється', (maxCost) => {
     expect(validateRequest({ ...valid, maxCost }, catalog).errors.maxCost)

@@ -12,11 +12,6 @@ import { quotedNames, unavailableServices } from '../domain/serviceFilters.js'
 import { services } from '../data/services.js'
 import RequestPage from './RequestPage.jsx'
 
-// /repair-request — «Оформлення заявки» (лише для клієнта, див. App.jsx).
-// Одна заявка = один пристрій і кілька робіт. Послуги й поля форми беруться
-// зі спільного вибору (sessionStorage), тому перехід до каталогу за ще однією
-// послугою не стирає введене. Після успіху чернетка очищується, а клієнт
-// лишається на сторінці підтвердження з номером заявки.
 export default function RepairRequestPage() {
   const navigate = useNavigate()
   const {
@@ -65,13 +60,10 @@ export default function RepairRequestPage() {
   }
 
   const total = estimateTotal(selectedIds, selectedItems)
-  // Л 5: послуги з чернетки, які стали недоступними (дані беруться з каталогу щоразу)
   const unavailableItems = unavailableServices(selectedIds, services)
   const unavailableNames = quotedNames(unavailableItems)
 
-  // Збереження через сервіс заявок; відмова повертається формі, поля й вибір лишаються
   async function handleSave(value) {
-    // Перед надсиланням перевіряємо актуальну доступність усіх вибраних послуг
     if (unavailableItems.length > 0) {
       return {
         ok: false,

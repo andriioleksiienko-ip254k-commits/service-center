@@ -10,10 +10,10 @@
 | Етап | Вимога | Стан | Де / як перевірено |
 |---|---|---|---|
 | Л 1.1–1.2 | Каталог послуг, компоненти, спільний макет, `AvailabilityBadge` | ✅ | `src/components/*`, `docs/component-architecture.md` |
-| Л 2.1 | Пошук, фільтр доступності, вибір послуги | ✅ | `domain/serviceFilters.test.js` |
+| Л 2.1 | Пошук, фільтр доступності, вибір послуги | ✅ | `tests/domain/serviceFilters.test.js` |
 | Л 2.2 | Маршрути, деталі послуги, 404, вкладені макети | ✅ | `App.test.jsx` (невідомі адреси) |
-| Л 3.1 | CRUD заявки, спільна валідація, провайдер колекції | ✅ | `domain/requestValidation.test.js`, `App.test.jsx` |
-| Л 3.2 | Сервісний рівень (контракт, mock/API), стани loading/error/retry | ✅ | `services/requestContract.test.js`, `App.test.jsx` |
+| Л 3.1 | CRUD заявки, спільна валідація, провайдер колекції | ✅ | `tests/domain/requestValidation.test.js`, `App.test.jsx` |
+| Л 3.2 | Сервісний рівень (контракт, mock/API), стани loading/error/retry | ✅ | `tests/services/requestContract.test.js`, `App.test.jsx` |
 | Дизайн | Єдиний стиль, адаптивність до 360 px, фокус клавіатури | ✅ | ручні перевірки на 1280 і 360 px |
 | Каталог | 13 послуг, сторінка деталей, теги | ✅ | `serviceFilters.test.js` (реальний каталог) |
 | Л 4 | Прокрутка, модальне вікно тегів, ролі, `/repair-request`, кілька послуг | ✅ | `App.test.jsx`, `RepairRequestPage.test.jsx` |

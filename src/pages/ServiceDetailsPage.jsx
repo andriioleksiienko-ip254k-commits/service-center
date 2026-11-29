@@ -8,19 +8,14 @@ import useServiceSelection from '../hooks/useServiceSelection.js'
 import useAuth from '../hooks/useAuth.js'
 import NotFoundPage from './NotFoundPage.jsx'
 
-// Одна розмітка для всіх послуг: дані підставляються за :serviceId з адреси.
-// Запис визначає URL, а не останній вибір у контексті, тому пряме відкриття
-// адреси не залежить від того, що користувач натискав раніше.
 export default function ServiceDetailsPage({ items }) {
   const { serviceId } = useParams()
   const { isSelected, addService, removeService, selectedCount } = useServiceSelection()
   const { user } = useAuth()
   const canSelect = user?.role !== 'technician'
 
-  // Ідентифікатор лишається рядком ('srv-001'), у число його не перетворюємо
   const item = items.find((entry) => entry.id === serviceId)
 
-  // Усі хуки викликано вище умовного повернення
   if (!item) {
     return (
       <NotFoundPage
@@ -36,7 +31,6 @@ export default function ServiceDetailsPage({ items }) {
     <>
       <p><Link className="back-link" to="/services">← До каталогу</Link></p>
 
-      {/* Верхній блок: коротка інформація й фото (якщо є) */}
       <article className={item.image ? 'service-hero has-image' : 'service-hero'}>
         <div className="service-hero-info">
           <PageHeading title={item.name} />
@@ -73,7 +67,6 @@ export default function ServiceDetailsPage({ items }) {
         )}
       </article>
 
-      {/* Повний опис: чотири однакові блоки */}
       <div className="service-info">
         <Section id="service-when" title="Коли потрібна ця послуга">
           <p>{item.whenNeeded}</p>

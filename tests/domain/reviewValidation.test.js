@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { REVIEW_COMMENT_MAX, normalizeReview, validateReview } from './reviewValidation.js'
+import { REVIEW_COMMENT_MAX, normalizeReview, validateReview } from '../../src/domain/reviewValidation.js'
 
 test.each([[0, false], [1, true], [5, true], [6, false], [3.5, false], ['4', true], [undefined, false]])(
   'оцінка %s → ok=%s',

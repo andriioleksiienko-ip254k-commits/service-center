@@ -1,8 +1,6 @@
 import { Link } from 'react-router'
 import PageHeading from '../components/ui/PageHeading.jsx'
 
-// Один компонент для двох випадків: невідомий маршрут (*) і відсутній запис
-// за відомим шаблоном адреси. Пояснення передає той, хто його викликає.
 export default function NotFoundPage({
   title = '404: сторінку не знайдено',
   message = 'Перевірте адресу або перейдіть до каталогу послуг.',

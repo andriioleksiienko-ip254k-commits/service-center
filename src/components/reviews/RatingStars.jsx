@@ -1,4 +1,3 @@
-// Л 6: оцінка для читання: зірки (декоративні) + текст «4 із 5».
 export default function RatingStars({ rating }) {
   return (
     <span className="rating-stars">

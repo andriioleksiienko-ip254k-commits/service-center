@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { filterRequests, readRequestParams } from './requestFilters.js'
+import { filterRequests, readRequestParams } from '../../src/domain/requestFilters.js'
 
 const items = [
   { id: 'a', name: 'Батарея' },
@@ -59,7 +59,7 @@ describe('сортування', () => {
 })
 
 test('«Мої заявки»: новіші першими; без дати — за номером заявки', async () => {
-  const { newestFirst } = await import('./requestFilters.js')
+  const { newestFirst } = await import('../../src/domain/requestFilters.js')
   const list = [
     { id: 'req-002', createdAt: '' },
     { id: 'req-010', createdAt: '2026-11-20T10:00:00Z' },

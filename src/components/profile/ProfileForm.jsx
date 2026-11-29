@@ -22,9 +22,6 @@ const FIELDS = [
   },
 ]
 
-// Л 6: «Особисті дані» в профілі клієнта. Л 6.1: телефон обов'язковий (за ним теж входять).
-// Поля заповнюються з акаунта; «Зберегти зміни» оновлює запис користувача
-// (id не змінюється), а AuthProvider одразу оновлює ім'я в шапці.
 export default function ProfileForm() {
   const { user, updateProfile } = useAuth()
   const [values, setValues] = useState({
@@ -59,7 +56,6 @@ export default function ProfileForm() {
     setIsSaving(true)
     try {
       const updated = await updateProfile(result.value)
-      // Показуємо збережені (нормалізовані) значення, наприклад пошту в нижньому регістрі
       setValues({ name: updated.name, email: updated.email, phone: updated.phone })
       setSaved(true)
     } catch (error) {
@@ -72,7 +68,6 @@ export default function ProfileForm() {
 
   return (
     <form className="profile-form" noValidate onSubmit={handleSubmit} aria-busy={isSaving}>
-      {/* Л 6.1: акаунти, створені до появи телефону, просимо додати номер */}
       {!user.phone && (
         <p className="draft-notice">Додайте номер телефону, щоб входити не лише за поштою, а й за ним.</p>
       )}

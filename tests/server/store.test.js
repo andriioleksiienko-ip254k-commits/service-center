@@ -4,13 +4,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { beforeAll, expect, test } from 'vitest'
 
-// Л 8: сховище JSON на тимчасовій папці (справжні server/data не чіпаємо)
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixit-store-'))
 process.env.DATA_DIR = dataDir
 let store
 
 beforeAll(async () => {
-  store = await import('./store.js')
+  store = await import('../../server/store.js')
   store.initStore()
 })
 
@@ -36,7 +35,7 @@ test('послідовні оновлення не стирають одне о�
 
 test('збій запису: основний файл лишається цілим, тимчасовий прибирається', () => {
   const before = fs.readFileSync(store.REQUESTS_FILE, 'utf8')
-  fs.mkdirSync(`${store.REQUESTS_FILE}.tmp`) // запис у тимчасовий файл неможливий
+  fs.mkdirSync(`${store.REQUESTS_FILE}.tmp`)
   expect(() => store.updateRequests((data) => { data.requests = [] }))
     .toThrow(expect.objectContaining({ code: 'STORE_WRITE' }))
   fs.rmdirSync(`${store.REQUESTS_FILE}.tmp`)
@@ -52,7 +51,6 @@ test('помилка всередині зміни зупиняє операці
   expect(fs.readFileSync(store.USERS_FILE, 'utf8')).toBe(before)
 })
 
-// Л 10: одноразове призначення майстрів наявним заявкам
 test('без майстрів оновлення не позначається виконаним', () => {
   expect(store.migrateRequests()).toBeNull()
   expect(JSON.parse(fs.readFileSync(store.REQUESTS_FILE, 'utf8')).migrations).toBeUndefined()
@@ -79,7 +77,6 @@ test('непризначені заявки — по черзі фактични
   expect([r1.technicianId, r2.technicianId, r3.technicianId, r4.technicianId]).toEqual(['tech-a', 'tech-b', 'tech-b', 'tech-a'])
   expect(r1).toMatchObject({ status: 'paid', review: { rating: 5 }, messages: [{ id: 'm1' }] })
   expect(r2.serviceId).toBe('srv-003')
-  // Історія — лише з відомими датами
   expect(r1.statusHistory).toEqual([{ status: 'new', changedAt: '2026-11-01T10:00:00.000Z' }])
   expect(r3.statusHistory).toEqual([])
 })
@@ -87,7 +84,7 @@ test('непризначені заявки — по черзі фактични
 test('повторний запуск нічого не перепризначає; нові заявки лишаються без майстра', () => {
   store.updateRequests((data) => {
     data.requests.push({ id: 'req-005', serviceIds: ['srv-001'], technicianId: '' })
-    data.requests[0].technicianId = 'tech-b' // збережене призначення після «Взяти в роботу»
+    data.requests[0].technicianId = 'tech-b'
   })
   expect(store.migrateRequests()).toBeNull()
   const records = store.readRequests()

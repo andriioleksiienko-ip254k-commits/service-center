@@ -1,8 +1,5 @@
 import { readUsers } from './store.js'
 
-// Л 4: перевірка сесії та ролі для серверних маршрутів.
-// Роль береться з актуального запису користувача в users.json, а не з cookie.
-// 401 — користувач не увійшов (або акаунт зник), 403 — роль не підходить.
 export function requireRole(...roles) {
   return (req, res, next) => {
     const userId = req.session.userId

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { progressSteps } from './progress.js'
+import { progressSteps } from '../../src/domain/progress.js'
 
 const states = (status) => progressSteps(status).map((step) => step.state)
 

@@ -1,10 +1,6 @@
 import useRequests from './useRequests.js'
 import { servicesOfRequest } from '../domain/requestServices.js'
 
-// Одна процедура видалення для списку й деталей (Л 3.1), тепер асинхронна.
-// Підтвердження конкретного запису (номер і послуга), потім операція за id.
-// Скасування або поточна операція запису: { ok: false, cancelled: true },
-// сервіс не викликається, повідомлення не показується.
 export default function useDeleteRequest(items) {
   const { deleteRequest, isMutating } = useRequests()
 

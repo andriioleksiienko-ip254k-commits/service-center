@@ -3,8 +3,6 @@ import FormField from '../ui/FormField.jsx'
 import TagFilterDialog from './TagFilterDialog.jsx'
 import ActiveTags from './ActiveTags.jsx'
 
-// Керовані поля каталогу; значення й callbacks надає useServiceFilters.
-// Л 4: теги вибираються в модальному вікні, застосовані показуються плашками.
 export default function ServiceFilters({
   query,
   tags,

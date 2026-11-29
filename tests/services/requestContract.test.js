@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { toRequest } from './requestContract.js'
+import { toRequest } from '../../src/services/requestContract.js'
 
 test('старий запис: serviceId → serviceIds, без статусу → «new», без відгуку → null', () => {
   const record = toRequest({

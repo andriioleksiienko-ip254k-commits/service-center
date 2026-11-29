@@ -4,9 +4,6 @@ import { servicesOfRequest } from '../../domain/requestServices.js'
 import StatusBadge from './StatusBadge.jsx'
 import ChatButton from '../chat/ChatButton.jsx'
 
-// Таблиця вже відібраних і впорядкованих заявок (подання рядків із RequestsPage Л 2.2).
-// onDelete отримує конкретний запис; операція видаляє його за стабільним id.
-// disabled (Л 3.2): блокує видалення, поки триває будь-яка операція запису.
 export default function RequestTable({ requests, items, onDelete, disabled = false }) {
   return (
     <div className="table-scroll">

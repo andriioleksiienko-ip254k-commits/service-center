@@ -6,9 +6,6 @@ import NotificationBell from '../chat/NotificationBell.jsx'
 import useAuth from '../../hooks/useAuth.js'
 import useServiceSelection from '../../hooks/useServiceSelection.js'
 
-// h1 належить сторінкам, тому назва застосунку в шапці є посиланням на головну.
-// Л 4: гість бачить «Увійти» й «Зареєструватися», користувач — ім'я та «Вийти».
-// Майстер заявок не оформлює, тому посилання «Оформити заявку» йому не показуємо.
 export default function SiteHeader({ title, links }) {
   const { user, status, logout } = useAuth()
   const { selectedCount, clearSelection } = useServiceSelection()
@@ -20,8 +17,6 @@ export default function SiteHeader({ title, links }) {
     setLogoutError('')
     try {
       await logout()
-      // Л 8 (дефект A): чернетка належить користувачу, який вийшов,
-      // тож наступний користувач цієї вкладки її не бачить
       clearSelection()
       navigate('/', { replace: true })
     } catch {

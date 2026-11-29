@@ -1,6 +1,3 @@
-// Л 6: оцінка й відгук клієнта після оплати ремонту.
-// review у заявці: { rating: 1–5, comment: string ('' — без коментаря), createdAt: ISO-рядок }
-// Однакові правила для браузера, локального сервісу й сервера.
 export const REVIEW_COMMENT_MAX = 1000
 
 export function validateReview(input) {
@@ -19,7 +16,6 @@ export function validateReview(input) {
   return { ok: true, errors: {}, value: { rating, comment } }
 }
 
-// Збережений відгук або null, якщо поле відсутнє чи пошкоджене
 export function normalizeReview(value) {
   if (!value || typeof value !== 'object') return null
   const rating = value.rating
